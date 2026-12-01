@@ -469,7 +469,7 @@ function stadiaref_render_settings_page() {
                         <?php
                         $label_choices = [
                             'full'  => __( '<strong>Full.</strong> Every address shown. Best for QA.', 'stadiaref' ),
-                            'icons' => __( '<strong>Icons.</strong> A dot on each element. Hover to read the address.', 'stadiaref' ),
+                            'icons' => __( '<strong>Icons.</strong> A small dot. Hover to read the address.', 'stadiaref' ),
                             'off'   => __( '<strong>Off.</strong> Labels start hidden. Press <kbd>L</kbd> to show them.', 'stadiaref' ),
                         ];
                         foreach ( $label_choices as $val => $text ) :
@@ -566,7 +566,7 @@ function stadiaref_render_settings_page() {
                         <option value="<?php echo esc_attr( $val ); ?>" <?php selected( $profile, $val ); ?>><?php echo esc_html( $text ); ?></option>
                     <?php endforeach; ?>
                 </select>
-                <p class="stadiaref-desc"><?php esc_html_e( 'The grammar StadiaRef uses to sort addresses into section, block and element. Generic accepts any lower-case address and reads the tier from nesting. Titan is for Foundations. App is for product, surface and screen addresses.', 'stadiaref' ); ?></p>
+                <p class="stadiaref-desc"><?php esc_html_e( 'A profile tells StadiaRef how to sort addresses into tiers and what counts as well-formed. Generic accepts any lower-case address and reads the tier from nesting. Titan is for Seguru Titan Foundations. App is for web apps and PWAs.', 'stadiaref' ); ?></p>
             </div>
 
             <!-- Page builders -->
@@ -577,7 +577,7 @@ function stadiaref_render_settings_page() {
                         <input type="checkbox" name="stadiaref_class_converter" value="1" <?php checked( $class_converter, '1' ); ?>>
                         <strong><?php esc_html_e( 'Class-to-ref converter', 'stadiaref' ); ?></strong>
                     </label>
-                    <p class="stadiaref-desc"><?php echo wp_kses( __( 'Turns a CSS class that starts with <code>dataref-</code> into a <code>data-ref</code> attribute. Works in every builder, free tiers included.', 'stadiaref' ), [ 'code' => [] ] ); ?></p>
+                    <p class="stadiaref-desc"><?php echo wp_kses( __( 'Turns a CSS class that starts with <code>dataref-</code> into a <code>data-ref</code> attribute. Works in every builder, including the free plans.', 'stadiaref' ), [ 'code' => [] ] ); ?></p>
                 </div>
                 <div class="stadiaref-field">
                     <label>
@@ -591,7 +591,7 @@ function stadiaref_render_settings_page() {
             <!-- How it works -->
             <div class="stadiaref-card stadiaref-help">
                 <h2><?php esc_html_e( 'How it works', 'stadiaref' ); ?></h2>
-                <p><?php echo wp_kses( __( '<strong>Keys.</strong> <kbd>D</kbd> shows or hides the toolbar. <kbd>L</kbd> cycles labels. <kbd>1</kbd>, <kbd>2</kbd> and <kbd>3</kbd> switch sections, blocks and elements. <kbd>P</kbd> starts Pick. <kbd>/</kbd> opens Find. <kbd>O</kbd> cycles Outline. <kbd>Esc</kbd> leaves Pick or Find, then hides everything. Keys pause while you type in a field.', 'stadiaref' ), [ 'strong' => [], 'kbd' => [] ] ); ?></p>
+                <p><?php echo wp_kses( __( '<strong>Keys.</strong> <kbd>D</kbd> shows or hides the toolbar. <kbd>L</kbd> cycles labels. <kbd>1</kbd>, <kbd>2</kbd> and <kbd>3</kbd> tick tiers in Show: sections, blocks and elements, in any mix. <kbd>P</kbd> starts Pick. <kbd>/</kbd> opens Find. <kbd>O</kbd> cycles Outline. <kbd>Esc</kbd> leaves Pick or Find, then hides everything. Keys pause while you type in a field.', 'stadiaref' ), [ 'strong' => [], 'kbd' => [] ] ); ?></p>
                 <p><?php echo wp_kses( __( '<strong>Click a label.</strong> Its card opens, with the address, its text and Copy. Choose "Copies the address" above to copy on click instead.', 'stadiaref' ), [ 'strong' => [] ] ); ?></p>
                 <p><?php echo wp_kses( __( '<strong>What an address is.</strong> Each tagged part of the page carries a short code such as <code>home-hero</code>. Paste it into a note or a ticket and a developer finds the exact element.', 'stadiaref' ), [ 'strong' => [], 'code' => [] ] ); ?></p>
                 <p style="margin:0"><a href="https://github.com/segurudigital/stadiaref" target="_blank" rel="noopener"><?php esc_html_e( 'Read the docs on GitHub', 'stadiaref' ); ?></a></p>

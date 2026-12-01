@@ -36,6 +36,8 @@ StadiaRef
 (icon) StadiaRef by Seguru Digital               v3.0.0
 ```
 
+The words on the page are StadiaRef's. **1**, **2** and **3** tick tiers in **Show** (sections, blocks and elements, in any mix). The Addresses card describes that choice as a **profile**: it sorts addresses into tiers. **Auto-address** is the switch for temporary addresses. The class-to-ref note says the converter works in every builder, including the free plans.
+
 ## Settings
 
 Each setting is a WordPress option. Values are cleaned on save: an unknown value falls back to the default.

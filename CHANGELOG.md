@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+### Changed
+
+- **WordPress settings copy** uses StadiaRef's names. The keys note says **1**, **2** and **3** tick tiers in **Show**. The Addresses card calls the choice a **profile** that sorts addresses into tiers. The class-to-ref note says the converter works in every builder, including the free plans, so "tiers" on that page only means section, block and element. The "Seguru Debug Toolbar is still active" notice is unchanged.
+
 ## [3.4.1] — 2026-11-07
 
 A patch that restores type compatibility. Nothing changes at runtime.

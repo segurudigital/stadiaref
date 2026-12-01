@@ -54,7 +54,7 @@ StadiaRef turns the `data-ref` attributes on your pages into labels. Each label 
 * **Only for your team.** It loads for signed-in users with the role you choose. Visitors never see it.
 * One self-contained script. No external requests.
 
-Keys: D shows or hides the toolbar. L cycles labels. 1, 2 and 3 switch sections, blocks and elements. P starts Pick. / opens Find. O cycles Outline. Esc leaves Pick or Find, then hides everything.
+Keys: D shows or hides the toolbar. L cycles labels. 1, 2 and 3 tick tiers in Show: sections, blocks and elements, in any mix. P starts Pick. / opens Find. O cycles Outline. Esc leaves Pick or Find, then hides everything.
 
 == Installation ==
 
