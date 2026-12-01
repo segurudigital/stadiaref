@@ -10,6 +10,8 @@
 
 ## Handoff notes
 
+**STADIA-09 (settings copy):** the WordPress settings page now names Show, tiers and profiles the way the README does, and "tiers" on that page no longer also means a page-builder plan. The Astro Dev Toolbar panel already said Show, tiers and auto-address, so its strings were left as they are. The "Seguru Debug Toolbar is still active" notice and the 2.5.1 bridge keep the old name.
+
 **3.4.1 released (2026-11-07):** a types patch. 3.2.0 had removed `id` and `email` from the `User` type, breaking TypeScript callers on a minor update (found moving the Seguru HUB from 3.1.0 to 3.4.0). `UserInput` accepts them again, deprecated and ignored; `User` stays `name` and `role`. Full `ci:local` passed on `d21e14b`; GitHub release and npm as listed under 3.4.1 below.
 
 **Last session before that:** 2026-10-31 (3.3: the address card, from the 3.3 code prompt)

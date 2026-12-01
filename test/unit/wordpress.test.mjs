@@ -253,5 +253,34 @@ describe('files', () => {
     ]);
     const readme = execFileSync('unzip', ['-p', path.join(ROOT, 'dist', bridge), 'seguru-debug-toolbar/readme.txt'], { encoding: 'utf8' });
     assert.match(readme, /Stable tag: 2\.5\.1/);
+    const pluginReadme = execFileSync('unzip', ['-p', path.join(ROOT, 'dist', 'stadiaref-wp-v' + pkg.version + '.zip'), 'stadiaref/readme.txt'], { encoding: 'utf8' });
+    assert.match(pluginReadme, /1, 2 and 3 tick tiers in Show/);
+    assert.doesNotMatch(pluginReadme, /switch sections, blocks and elements/);
+  });
+
+  test('settings copy and the Astro panel use StadiaRef words; the text domain is stadiaref', () => {
+    const plugin = read('wordpress/stadiaref/stadiaref.php');
+    const mu = read('wordpress/stadiaref.php');
+    for (const [name, src] of [['plugin', plugin], ['mu-plugin', mu]]) {
+      assert.match(src, /Text Domain:\s+stadiaref/, name + ' text domain header');
+      const calls = [...src.matchAll(/(?:esc_html_e|esc_html__|esc_attr_e|esc_attr__|\b__|_e)\(\s*'((?:\\'|[^'])*)'\s*,\s*'([^']*)'/g)];
+      for (const call of calls) assert.equal(call[2], 'stadiaref', name + ' string: ' + call[1]);
+    }
+    const render = plugin.slice(plugin.indexOf('function stadiaref_render_settings_page'));
+    const strings = [...render.matchAll(/(?:esc_html_e|esc_html__|__)\(\s*'((?:\\'|[^'])*)'/g)].map((m) => m[1]);
+    const page = strings.join('\n');
+    assert.match(page, /tick tiers in Show: sections, blocks and elements, in any mix/);
+    assert.match(page, /A profile tells StadiaRef how to sort addresses into tiers/);
+    assert.match(page, /including the free plans/);
+    assert.match(page, /A small dot\. Hover to read the address/);
+    assert.match(page, /Auto-address/);
+    assert.doesNotMatch(page, /\b(Target|Level|Debug Toolbar)\b/);
+    // The migration notice keeps the old name, and it is not on the settings page.
+    assert.match(plugin, /Seguru Debug Toolbar is still active/);
+    const panel = read('src/overlay/panel.js');
+    assert.match(panel, /'Show'/);
+    assert.match(panel, /'Show tiers'/);
+    assert.match(panel, /Auto-address is on/);
+    assert.doesNotMatch(panel, /\b(Target|Level|Debug Toolbar)\b/);
   });
 });

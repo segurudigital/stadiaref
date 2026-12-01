@@ -25,7 +25,7 @@ Pick whichever fits how the site is built.
 | Approach | Effort | How |
 |---|---|---|
 | **Auto-address** | None | Turn on **Auto-address** in settings. Every section, block and element without an address gets a temporary one, shown with a dashed **AUTO** label |
-| **A CSS class** | Low | Turn on the **Class-to-ref converter**. Add a class like `dataref-home-hero` in any page builder, free tiers included |
+| **A CSS class** | Low | Turn on the **Class-to-ref converter**. Add a class like `dataref-home-hero` in any page builder, including the free plans |
 | **A real attribute** | Most control | Add `data-ref="home-hero"` in your theme templates, block markup or the builder's custom attributes field |
 
 Auto-address is the fastest way to start. Temporary addresses change when the page changes, so write real ones for anything you'll refer to again. A real `data-ref` always wins over a class, and a class always wins over auto-address.

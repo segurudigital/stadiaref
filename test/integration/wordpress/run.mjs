@@ -224,6 +224,11 @@ try {
   await check('Settings → StadiaRef saves, and the front end follows', async () => {
     await admin.goto(BASE + '/wp-admin/options-general.php?page=stadiaref');
     assert(await admin.locator('h1').innerText() === 'StadiaRef', 'page title');
+    const copy = await admin.locator('.wrap').innerText();
+    assert(copy.includes('tick tiers in Show'), 'Show copy missing');
+    assert(copy.includes('A profile tells StadiaRef how to sort addresses into tiers'), 'profile copy missing');
+    assert(copy.includes('including the free plans'), 'converter copy missing');
+    assert(!/\b(Target|Level|Debug Toolbar)\b/.test(copy), '2.x words on the settings page');
     await admin.selectOption('select[name="stadiaref_profile"]', 'titan');
     await admin.check('input[name="stadiaref_auto_address"]');
     await admin.check('input[name="stadiaref_labels"][value="full"]');

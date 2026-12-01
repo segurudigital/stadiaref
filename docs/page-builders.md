@@ -6,13 +6,13 @@ Two features make addressing a builder site faster: the **class-to-ref converter
 
 ## The class-to-ref converter
 
-Every page builder, free tiers included, lets you add a CSS class to an element. The converter turns a class into an address.
+Every page builder, including the free plans, lets you add a CSS class to an element. The converter turns a class into an address.
 
 1. Turn on the class-to-ref converter.
 2. In your builder, add a class such as `dataref-home-hero` to an element.
 3. StadiaRef removes the `dataref-` prefix and sets `data-ref="home-hero"` on that element when the page loads.
 
-No code, no `functions.php` edits and no Pro tier needed.
+No code, no `functions.php` edits and no Pro plan needed.
 
 - An element that already has a `data-ref` attribute keeps it. An authored attribute always wins.
 - If an element has more than one `dataref-` class, the first one is used.
