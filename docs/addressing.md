@@ -48,6 +48,24 @@ stadiaref.init({ profile: 'generic' }); // or 'app', 'titan', or your own
 | `generic` (default) | Nesting | The core rules |
 | `app` | Nesting, with the screen as the section | Core rules, plus the product and surface prefix |
 | `titan` | The address's own shape | The Titan Foundation grammar |
+| `record` | No page tier | A record address: `<tenant>-<type>-<number>` |
+| `rule` | No page tier | An SDS rule id: `sds-<id>` |
+
+`record` and `rule` are not page profiles. A record address never appears in `data-ref`, and a rule id doesn't either. Leave the toolbar on `generic`, `app` or `titan`, and check these addresses with [`stadiaref/core`](api.md#the-core-library):
+
+```js
+import { validate, parse } from 'stadiaref/core';
+
+validate('m4c-job-1042', { profile: 'record' });
+// { valid: true, problems: [] }
+
+parse('rh-fb-260909-k3m7q', { profile: 'record' });
+// parts: { tenant: 'rh', type: 'fb', number: '260909-k3m7q' }
+
+validate('sds-g-04', { profile: 'rule' });
+```
+
+`setProfile('record')` also switches the toolbar. Every `data-ref` on the page is then checked as a record address, which is rarely what you want. The WordPress settings page stays on Generic, Titan and App.
 
 ### The generic profile
 
@@ -126,6 +144,37 @@ For Seguru Titan Foundations. Here the tier is read from the address itself, so 
 - The page part may contain hyphens (`about-team-hero`).
 
 Anything that doesn't fit is shown and flagged as unclassified.
+
+### The record profile
+
+For record addresses, such as `m4c-job-1042`. The shape is `<tenant>-<type>-<number>`, lower case.
+
+| Piece | Rule |
+|---|---|
+| tenant | The client's code. `hub`, `vulcan`, `sync` and `print` are reserved and never start a record address |
+| type | One of `job`, `enq`, `quo`, `prp`, `ord`, `dlv`, `fb`, `apv`, `rq`, `set`, `inv`, `ap` |
+| number | Digits the server minted (`1042`, `0007`), or the offline tracking form: a date `YYMMDD` and five Crockford symbols (`260909-k3m7q`) |
+
+`quo` is a quote. `prp` is a proposal. `ap` is accounts payable; an approval is `apv`.
+
+A valid record address has no section, block or element. `classify` reports `unclassified`; `validate` is the check. The display form `M4C·JOB-1042` belongs to SDS. StadiaRef checks the lower-case form only.
+
+```js
+validate('m4c-prp-1042', { profile: 'record' }); // valid
+validate('hub-job-1042', { profile: 'record' }); // reserved prefix
+validate('m4c-ticket-1042', { profile: 'record' }); // unknown type
+```
+
+### The rule profile
+
+For an SDS rule id: `sds-<id>`, lower case, such as `sds-g-04`, `sds-w-02`, `sds-o-07`.
+
+```js
+parse('sds-g-04', { profile: 'rule' });
+// parts: { id: 'g-04' }
+```
+
+A rule id is never reused. StadiaRef checks the shape of one id; it does not keep the catalogue.
 
 ### Your own profile
 

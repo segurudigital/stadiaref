@@ -106,6 +106,8 @@ Any lower-case value with letters, numbers and hyphens is a valid address. A **p
 | `generic` (default) | Any project. Tiers come from nesting | `home-plans-card-02` |
 | `app` | Web apps and PWAs | `ops-app-jobs-card-02-status` |
 | `titan` | Seguru Titan Foundations | `home-hero-heading-01-01-primary` |
+| `record` | Record addresses, checked with `stadiaref/core`. Not a page profile | `m4c-job-1042` |
+| `rule` | SDS rule ids, checked with `stadiaref/core`. Not a page profile | `sds-g-04` |
 
 You can register your own profile in a few lines. See [Addressing](docs/addressing.md).
 

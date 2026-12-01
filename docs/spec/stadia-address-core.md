@@ -1,6 +1,6 @@
 # Stadia Address core spec
 
-**Version 1.1** · October 2026 · Published with StadiaRef 3.2
+**Version 1.2** · December 2026 · The `record` and `rule` profiles are unreleased
 
 A **Stadia Address** is a short, stable name for a part of a screen, carried in an HTML `data-ref` attribute:
 
@@ -115,7 +115,7 @@ A profile is an object with these members:
 
 ## 8. The built-in profiles
 
-Three profiles are built in. `generic` is the default.
+Five profiles are built in. `generic` is the default. `generic`, `app` and `titan` sort a screen's `data-ref` values into tiers. `record` and `rule` check addresses that are not carried in `data-ref`.
 
 ### 8.1 `generic`
 
@@ -173,6 +173,42 @@ Anything else is `unclassified`.
   - block: `{ tier, prefix, blockType, number }`.
   - section: `{ tier, segments }`.
 
+### 8.4 `record`
+
+A record address, such as `m4c-job-1042`. It names a record. It is never a `data-ref` value, and in a note it sits beside the slot's address. This profile adds checks and does not place the address in a tier, so `classify` is `unclassified` even when the address is valid. Use `validate`.
+
+Shape: `<tenant>-<type>-<number>`, lower case.
+
+- **Tenant:** the client's code. It may contain hyphens (`acme-north`). Seguru's own records use Seguru's code.
+- **Reserved prefixes:** `hub`, `vulcan`, `sync`, `print`. They never start a record address, so none of them is a tenant.
+- **Types:** `job`, `enq`, `quo`, `prp`, `ord`, `dlv`, `fb`, `apv`, `rq`, `set`, `inv`, `ap`.
+  A new type is a change to this profile. `quo` is a quote and `prp` is a proposal. `ap` is accounts payable only; an approval is `apv`.
+- **Number:** a server sequence, one or more digits (`1042`, `0007`, `0401`), or the HUB tracking form when the client mints it offline: a date `YYMMDD` in the years 2000–2099, a hyphen, and five Crockford Base32 symbols. The symbols are `0-9` and `a-z` without `i`, `l`, `o` or `u`, so `260909-k3m7q` is a tracking number and `260909-iiiii` is not. A six-digit segment followed by five symbols is the tracking form, and the date must be a real day.
+- An address is unique within its tenant and type, and is never reused. That is a property of the records. `validate` checks one address, so it does not check uniqueness.
+- The display form (`M4C·JOB-1042`, upper case, with a middle dot) belongs to SDS. This profile checks the canonical form only.
+
+**Parse:** `{ tenant, type, number }`.
+
+| Address | `record` |
+|---|---|
+| `m4c-job-1042` | valid |
+| `m4c-prp-1042` | valid |
+| `rh-fb-260909-k3m7q` | valid |
+| `m4c-ticket-1042` | invalid |
+| `hub-job-1042` | invalid |
+| `m4c-job-1042a` | invalid |
+| `M4C-JOB-1042` | invalid |
+
+### 8.5 `rule`
+
+An SDS rule id, so a kernel index can key on it. Shape: `sds-<id>`, lower case.
+
+- **Id:** one or more segments after `sds-`. `sds-g-04`, `sds-w-02` and `sds-o-07` are rule ids.
+- A rule id is never reused. A retired rule keeps its id, with a retired status. `validate` does not check reuse.
+- A rule id is not a `data-ref` value and has no page tier. `classify` is `unclassified` when the address is valid.
+
+**Parse:** `{ id }`, the part after `sds-`. `sds-g-04` parses as `{ id: 'g-04' }`.
+
 ## 9. Results
 
 A conforming implementation exposes these operations, each taking an optional profile name that defaults to `generic`:
@@ -187,7 +223,7 @@ Problems are short descriptions for people. Their wording is not part of this sp
 
 ## 10. Examples
 
-Validity under each built-in profile, and the tier under `titan`. (Under `generic` and `app` the tier depends on nesting; see [8.1](#81-generic).)
+Validity under the page profiles, and the tier under `titan`. (Under `generic` and `app` the tier depends on nesting; see [8.1](#81-generic).) `record` and `rule` are in [8.4](#84-record) and [8.5](#85-rule).
 
 | Address | Core rules | `generic` | `app` | `titan` |
 |---|---|---|---|---|
@@ -233,5 +269,6 @@ One exception follows from how `titan` works. Its section rule (order 3 in [8.3]
 
 | Version | StadiaRef | Change |
 |---|---|---|
+| 1.2 | unreleased | `record` (record addresses such as `m4c-job-1042`) and `rule` (SDS rule ids such as `sds-g-04`). Neither is a `data-ref` profile |
 | 1.1 | 3.2.0 | `titan`: the block types `loop` and `form` (slot wrappers, Titan data-ref 5.3) and the element noun `list` (Titan's list rule). The exception above |
 | 1.0 | 3.0.0 | First version |

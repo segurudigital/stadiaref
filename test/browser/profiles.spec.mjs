@@ -136,6 +136,20 @@ test('a duplicated address gets one warning per survey and its normal style', as
   expect((await tiers(page))['home-dup']).toBe('section');
 });
 
+test('record and rule profiles validate on the page', async ({ page }) => {
+  await open(page, harness({ body: 'nesting' }));
+  await page.evaluate(() => window.stadiaref.setProfile('record'));
+  expect(await page.evaluate(() => window.stadiaref.getProfile())).toBe('record');
+  expect(await page.evaluate(() => window.stadiaref.validate('m4c-job-1042'))).toEqual({ valid: true, problems: [] });
+  expect(await page.evaluate(() => window.stadiaref.validate('m4c-prp-1042').valid)).toBe(true);
+  expect(await page.evaluate(() => window.stadiaref.validate('m4c-ticket-1042').valid)).toBe(false);
+  expect(await page.evaluate(() => window.stadiaref.validate('hub-job-1042').valid)).toBe(false);
+  expect(await page.evaluate(() => window.stadiaref.classify('m4c-job-1042'))).toBe('unclassified');
+  await page.evaluate(() => window.stadiaref.setProfile('rule'));
+  expect(await page.evaluate(() => window.stadiaref.validate('sds-g-04'))).toEqual({ valid: true, problems: [] });
+  expect(await page.evaluate(() => window.stadiaref.validate('g-04').valid)).toBe(false);
+});
+
 test('an invalid address is unclassified in its label and its events', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await recordEvents(page);

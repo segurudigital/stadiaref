@@ -22,7 +22,7 @@ Every way of loading StadiaRef takes the same keys. (The WordPress settings page
 
 | Key | Values | Default | What it does |
 |---|---|---|---|
-| `profile` | `'generic'`, `'app'`, `'titan'`, or a registered name | `'generic'` | How addresses are sorted into tiers and checked. See [Addressing](addressing.md#profiles) |
+| `profile` | `'generic'`, `'app'`, `'titan'`, or a registered name | `'generic'` | How addresses on the page are sorted into tiers and checked. `record` and `rule` are registered too; they check record addresses and SDS rule ids, and are not page profiles. See [Addressing](addressing.md#profiles) |
 | `labels` | `'full'`, `'icons'`, `'off'` | `'full'` | How addresses are drawn |
 | `tiers` | Any of `'section'`, `'block'`, `'element'` in an array | all three | Which tiers show. This is the Show control |
 | `autoAddress` | `true`, `false` | `false` | Temporary addresses for elements that have none |
@@ -277,6 +277,18 @@ validate('Home_Hero');
 parse('ops-app-jobs-card-02', { profile: 'app' });
 // { address: 'ops-app-jobs-card-02', profile: 'app',
 //   parts: { product: 'ops', surface: 'app', path: 'jobs-card-02' } }
+
+validate('m4c-job-1042', { profile: 'record' });
+// { valid: true, problems: [] }
+
+parse('rh-fb-260909-k3m7q', { profile: 'record' });
+// parts: { tenant: 'rh', type: 'fb', number: '260909-k3m7q' }
+
+validate('sds-g-04', { profile: 'rule' });
+// { valid: true, problems: [] }
+
+parse('sds-g-04', { profile: 'rule' });
+// parts: { id: 'g-04' }
 ```
 
 | Function | Returns |
@@ -292,6 +304,10 @@ parse('ops-app-jobs-card-02', { profile: 'app' });
 A profile's own `classify()` returns a tier or `null`, and its `validate()` returns a list of problems. These functions wrap that: `null` becomes `'unclassified'`, and the list becomes `{ valid, problems }`.
 
 The `generic` and `app` profiles work tiers out from nesting, so `classify()` needs a `context` for them: `{ depth, hasAddressedChildren }`. Without one it returns `'unclassified'`. The `titan` profile reads the tier from the address and needs no context.
+
+`record` and `rule` are built in the same way. Pass `{ profile: 'record' }` or `{ profile: 'rule' }` here. A record address is `<tenant>-<type>-<number>` (`m4c-job-1042`): the tenant is the client, the type is one of `job`, `enq`, `quo`, `prp`, `ord`, `dlv`, `fb`, `apv`, `rq`, `set`, `inv`, `ap`, and the number is digits or a HUB tracking number (`260909-k3m7q`). `hub`, `vulcan`, `sync` and `print` never start one. A rule id is `sds-<id>` (`sds-g-04`). Neither address is a `data-ref`, and neither has a page tier, so `classify` returns `'unclassified'` when `validate` says it is valid. `RECORD_TYPES` and `RESERVED_PREFIXES` are the closed lists. The display form (`M4C·JOB-1042`) belongs to SDS; this package checks the lower-case form only.
+
+The toolbar's `validate(address)` uses the active profile and takes no profile argument. To check a record address without relabelling the page, call `stadiaref/core` as above. `init({ profile: 'record' })` does switch the page.
 
 A check that every address in a built page is well-formed and unique:
 

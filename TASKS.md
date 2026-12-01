@@ -10,6 +10,8 @@
 
 ## Handoff notes
 
+**STADIA-15 (record and rule profiles):** built on `grok/stadia-15`. The signed spec is 1.1.1, which adds the type `prp` on top of the eleven types in 1.0.0. Both profiles ship in `stadiaref/core` (`record`, `rule`). They are not page profiles and they are not on the WordPress settings list. The display form stays with SDS. Uniqueness of a record or a rule id is not checked on one address.
+
 **STADIA-09 (settings copy):** the WordPress settings page now names Show, tiers and profiles the way the README does, and "tiers" on that page no longer also means a page-builder plan. The Astro Dev Toolbar panel already said Show, tiers and auto-address, so its strings were left as they are. The "Seguru Debug Toolbar is still active" notice and the 2.5.1 bridge keep the old name.
 
 **3.4.1 released (2026-11-07):** a types patch. 3.2.0 had removed `id` and `email` from the `User` type, breaking TypeScript callers on a minor update (found moving the Seguru HUB from 3.1.0 to 3.4.0). `UserInput` accepts them again, deprecated and ignored; `User` stays `name` and `role`. Full `ci:local` passed on `d21e14b`; GitHub release and npm as listed under 3.4.1 below.
@@ -68,6 +70,15 @@ zero npm advisories and clean history/current-tree secret scans.
 ---
 
 ## Currently in flight
+
+### STADIA-15 — the record profile and the rule profile
+
+The signed record-profile spec is 1.1.1. It adds `prp` to the eleven types in 1.0.0.
+
+- [x] `record` and `rule` registered with the built-in profiles in `src/core`
+- [x] Unit tests: valid addresses, each type, a wrong type, upper case, a reserved prefix, a malformed number; rule ids
+- [x] Core spec 1.2, addressing, API, types
+- [x] Full `ci:local` passed (browser rerun after the sandbox Playwright path and a load spike). One push and a draft PR follow
 
 ### 3.4.1 — the old User fields, accepted again
 

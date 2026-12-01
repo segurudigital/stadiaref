@@ -59,6 +59,7 @@ WordPress:
 - Marketing site or content site: profile 'generic' (the default, no config needed).
 - Web app or PWA: profile 'app'.
 - The project's docs say it is a Seguru Titan Foundation: profile 'titan', and follow that project's own address rules instead of the patterns below.
+- Record addresses (`m4c-job-1042`) and SDS rule ids (`sds-g-04`) use the `record` and `rule` profiles through `stadiaref/core`. They are not `data-ref` values. Don't set them as the page profile.
 
 Pass the profile in the integration or plugin options, or with stadiaref.init({ profile }).
 
