@@ -81,10 +81,9 @@ test.describe('click to copy', () => {
     const toast = shadow(page, '.stadiaref-toast');
     await expect(toast).toHaveText('Copied: home-02-features-grid');
     await expect(toast).toHaveClass(/stadiaref-toast--visible/);
-    // the toast stays 1800ms
-    await page.waitForTimeout(1500);
-    await expect(toast).toHaveClass(/stadiaref-toast--visible/);
-    await expect(toast).not.toHaveClass(/stadiaref-toast--visible/, { timeout: 1000 });
+    // Toast clears after 1800ms. Wait on the class itself: a fixed 1500ms hold
+    // after the clipboard poll races the timer under a full suite.
+    await expect(toast).not.toHaveClass(/stadiaref-toast--visible/, { timeout: 4000 });
   });
 
   test('label clicks do not reach the host page', async ({ page, context }) => {

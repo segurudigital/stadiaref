@@ -3,7 +3,7 @@
 // covered by baseline-2x/ and aliases.spec.mjs.
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { harness, open, recordEvents, events, countVisible, shadow, HOST_ID } from './helpers.mjs';
+import { harness, open, recordEvents, events, countVisible, shadow, settle, HOST_ID } from './helpers.mjs';
 
 const pkg = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
 
@@ -170,11 +170,13 @@ test('setDock / getDock move the toolbar', async ({ page }) => {
   for (const d of ['bottom-left', 'top-right', 'top-left', 'bottom-right']) {
     await page.evaluate((v) => window.stadiaref.setDock(v), d);
     expect(await page.evaluate(() => window.stadiaref.getDock())).toBe(d);
-    const box = await shadow(page, '.stadiaref-toolbar').boundingBox();
-    const vp = page.viewportSize();
-    // 20px from the docked edges.
-    if (d.startsWith('top')) expect(Math.round(box.y)).toBe(20); else expect(Math.round(vp.height - box.y - box.height)).toBe(20);
-    if (d.endsWith('left')) expect(Math.round(box.x)).toBe(20); else expect(Math.round(vp.width - box.x - box.width)).toBe(20);
+    await expect(async () => {
+      const box = await shadow(page, '.stadiaref-toolbar').boundingBox();
+      const vp = page.viewportSize();
+      // 20px from the docked edges.
+      if (d.startsWith('top')) expect(Math.round(box.y)).toBe(20); else expect(Math.round(vp.height - box.y - box.height)).toBe(20);
+      if (d.endsWith('left')) expect(Math.round(box.x)).toBe(20); else expect(Math.round(vp.width - box.x - box.width)).toBe(20);
+    }).toPass();
   }
   await page.evaluate(() => window.stadiaref.setDock('middle'));
   expect(await page.evaluate(() => window.stadiaref.getDock())).toBe('bottom-right');
@@ -209,7 +211,9 @@ test('refresh() picks up nodes added after boot (with watch off)', async ({ page
     s.textContent = 'late';
     document.querySelector('main').appendChild(s);
   });
-  await page.waitForTimeout(100);
+  // watch: false — labels must stay at 2 after a couple of frames (no auto survey).
+  await settle(page);
+  await settle(page);
   expect(await countVisible(page, '.stadiaref-ref-full-label')).toBe(2);
   await page.evaluate(() => window.stadiaref.refresh());
   expect(await countVisible(page, '.stadiaref-ref-full-label')).toBe(3);

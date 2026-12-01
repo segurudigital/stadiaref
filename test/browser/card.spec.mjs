@@ -28,12 +28,14 @@ test.describe('opening and placing', () => {
     await expect(shadow(page, '.stadiaref-card__address')).toHaveText('home-hero-cta');
     await expect(shadow(page, '.stadiaref-card__tier')).toHaveText('element');
     expect(await cardEvents(page)).toEqual([{ open: true, address: 'home-hero-cta', tier: 'element', ref: 'home-hero-cta' }]);
-    await page.waitForTimeout(100);
+    await settle(page);
     expect(await events(page, 'address-click')).toHaveLength(0);
     expect(await page.evaluate(() => window.__hostClicks)).toBe(0);
-    const [box, lab] = [await card(page).boundingBox(), await label(page, 'home-hero-cta').boundingBox()];
-    expect(box.y).toBeGreaterThanOrEqual(lab.y + lab.height);
-    expect(Math.abs(box.x - lab.x)).toBeLessThan(2);
+    await expect(async () => {
+      const [box, lab] = [await card(page).boundingBox(), await label(page, 'home-hero-cta').boundingBox()];
+      expect(box.y).toBeGreaterThanOrEqual(lab.y + lab.height);
+      expect(Math.abs(box.x - lab.x)).toBeLessThan(2);
+    }).toPass();
     await expect(card(page)).toHaveAttribute('data-placement', 'below');
     // The element is framed while its card is open.
     await expect(shadow(page, '.stadiaref-highlight--card')).toBeVisible();
@@ -51,19 +53,23 @@ test.describe('opening and placing', () => {
     await open(page, cardPage());
     await label(page, 'foot-bar').click();
     await expect(card(page)).toHaveAttribute('data-placement', 'above');
-    const [box, lab, vw] = [await card(page).boundingBox(), await label(page, 'foot-bar').boundingBox(), page.viewportSize()];
-    expect(box.y + box.height).toBeLessThanOrEqual(lab.y);
-    expect(box.x + box.width).toBeLessThanOrEqual(vw.width - 8 + 0.5);
-    expect(box.x).toBeGreaterThanOrEqual(8);
+    await expect(async () => {
+      const [box, lab, vw] = [await card(page).boundingBox(), await label(page, 'foot-bar').boundingBox(), page.viewportSize()];
+      expect(box.y + box.height).toBeLessThanOrEqual(lab.y);
+      expect(box.x + box.width).toBeLessThanOrEqual(vw.width - 8 + 0.5);
+      expect(box.x).toBeGreaterThanOrEqual(8);
+    }).toPass();
   });
 
   test('on a narrow screen it fits the width', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 700 });
     await open(page, cardPage());
     await label(page, 'home-hero-cta').click();
-    const box = await card(page).boundingBox();
-    expect(box.x).toBeGreaterThanOrEqual(8);
-    expect(box.x + box.width).toBeLessThanOrEqual(352.5);
+    await expect(async () => {
+      const box = await card(page).boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(8);
+      expect(box.x + box.width).toBeLessThanOrEqual(352.5);
+    }).toPass();
   });
 
   test('card() opens it from the API by address or element; card(false) closes it', async ({ page }) => {
@@ -322,7 +328,7 @@ test.describe('Inspect in Pick', () => {
     await page.mouse.click(...await center(page, '#buy'));
     await expect(shadow(page, '.stadiaref-card__address')).toHaveText('shop-grid-card-06-buy');
     expect(await page.evaluate(() => [window.__hostClicks, location.hash])).toEqual([0, '']);
-    await page.waitForTimeout(100);
+    await settle(page);
     expect(await events(page, 'address-click')).toHaveLength(0);
   });
 
@@ -372,14 +378,17 @@ test.describe('hover hint with labels off', () => {
   test('after a short delay, the address and tier beside the pointer', async ({ page }) => {
     await open(page, cardPage({ labels: 'off' }));
     await page.mouse.move(...await center(page, '#cta'));
-    await page.waitForTimeout(150);
-    await expect(hint(page)).toHaveCount(0);
+    // Not instant (sync check: expect.toHaveCount would wait and race the 400ms delay
+    // when mouse.move itself is slow under a full suite).
+    expect(await hint(page).count()).toBe(0);
     await expect(hint(page)).toBeVisible();
     await expect(shadow(page, '.stadiaref-hint__address')).toHaveText('home-hero-cta');
     await expect(shadow(page, '.stadiaref-hint__tier')).toHaveText('element');
-    const [box, [x, y]] = [await hint(page).boundingBox(), await center(page, '#cta')];
-    expect(box.x).toBeGreaterThan(x);
-    expect(box.y).toBeGreaterThan(y);
+    await expect(async () => {
+      const [box, [x, y]] = [await hint(page).boundingBox(), await center(page, '#cta')];
+      expect(box.x).toBeGreaterThan(x);
+      expect(box.y).toBeGreaterThan(y);
+    }).toPass();
     // Moving to something else hides it until the next pause.
     await page.mouse.move(...await center(page, '#heading'));
     await expect(hint(page)).toBeHidden();
