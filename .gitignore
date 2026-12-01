@@ -10,6 +10,8 @@ node_modules/
 docs/endpoint-feedback/
 docs/_internal/
 .claude/
+.grok/
+.codex/
 
 # Playwright output
 test-results/
