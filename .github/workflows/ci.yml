@@ -1,19 +1,24 @@
 name: CI
 
-# Every push and pull request: build, unit tests (including php -l and the
-# WordPress plugin against a stand-in), browser tests against the source and
-# the build, the bundle-size budget, the Vite and Astro integration projects
-# with the type checks, and the WordPress plugin on WordPress Playground.
+# Push to main, a v* release tag, and a pull request once it is not a draft:
+# build, unit tests (including php -l and the WordPress plugin against a
+# stand-in), browser tests against the source and the build, the bundle-size
+# budget, the Vite and Astro integration projects with the type checks, and
+# the WordPress plugin on WordPress Playground. Steps match scripts/ci-local.mjs.
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Build, unit and browser tests
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +44,7 @@ jobs:
           retention-days: 7
 
   integration:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Vite, Astro and types
     runs-on: ubuntu-latest
     steps:
@@ -52,6 +58,7 @@ jobs:
       - run: npm run test:integration
 
   wordpress:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: WordPress plugin on WordPress Playground
     runs-on: ubuntu-latest
     steps:
@@ -65,6 +72,7 @@ jobs:
       - run: npm run test:wordpress
 
   security:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Dependency and secret scan
     runs-on: ubuntu-latest
     steps:

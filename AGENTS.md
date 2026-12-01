@@ -134,6 +134,7 @@ npm run build:wp-bridge   # dist/seguru-debug-toolbar-wp-v2.5.1.zip
 ## Guardrails
 
 - **CI runs locally first.** `npm run ci:local -- --quick` before every commit you hand over for a push; the full `npm run ci:local` when a change touches the browser behaviour, the integrations, the WordPress plugin or dependencies, and before a release. GitHub Actions is not used: the local run is the CI result. The secret scan and the demo-page build exist only as workflows, so run TruffleHog by hand before a release if it matters.
+- **Claude and agent PRs stay draft.** A thread or an agent never marks a PR ready, re-runs a workflow or uses Run workflow unless the maintainer says so. A failing GitHub check is reproduced and fixed on the Mac with `npm run ci:local`, then pushed once. The PR or the handback says what `ci:local` ran.
 - **The `data-ref` attribute and the `dataref-` class prefix never change.**
 - **No runtime dependencies, no network requests.** The overlay ships as one file. Source may use modules and modern syntax; esbuild bundles it.
 - **Nothing is written to the page while StadiaRef is hidden** (class converter aside). The host and its overlay layer are created on first show.
