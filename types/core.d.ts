@@ -56,3 +56,7 @@ export const TIERS: readonly Tier[];
 export const MAX_LENGTH: number;
 /** The surfaces the app profile knows. */
 export const SURFACES: readonly string[];
+/** The closed list of types the record profile accepts. */
+export const RECORD_TYPES: readonly string[];
+/** Prefixes that never start a record address, and are never a tenant. */
+export const RESERVED_PREFIXES: readonly string[];

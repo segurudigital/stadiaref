@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { validate, classify, parse, MAX_LENGTH, SURFACES } from '../../src/core/index.js';
+import { validate, classify, parse, MAX_LENGTH, SURFACES, RECORD_TYPES, RESERVED_PREFIXES } from '../../src/core/index.js';
 import { BLOCK_TYPES, ELEMENT_NOUNS } from '../../src/core/profiles/titan.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -40,6 +40,16 @@ test('the titan word lists and the app surfaces are the ones in the core', () =>
   const app = section('### 8.2 `app`');
   const surfaces = app.split('\n').find((l) => l.trim().startsWith('`app`, `pwa`'));
   assert.deepEqual(codes(surfaces), SURFACES);
+});
+
+test('the record types and reserved prefixes are the ones in the core', () => {
+  const record = section('### 8.4 `record`');
+  const line = (label) => codes(record.split('\n').find((l) => l.startsWith('- **' + label)));
+  assert.deepEqual(line('Types'), RECORD_TYPES);
+  assert.deepEqual(line('Reserved prefixes'), RESERVED_PREFIXES);
+  assert.deepEqual(Object.keys(parse('m4c-job-1042', { profile: 'record' }).parts), ['tenant', 'type', 'number']);
+  assert.deepEqual(Object.keys(parse('rh-fb-260909-k3m7q', { profile: 'record' }).parts), ['tenant', 'type', 'number']);
+  assert.deepEqual(parse('sds-g-04', { profile: 'rule' }).parts, { id: 'g-04' });
 });
 
 test('the length limit and the parse shapes', () => {

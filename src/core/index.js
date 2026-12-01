@@ -12,9 +12,12 @@ import { coreProblems } from './rules.js';
 import { generic } from './profiles/generic.js';
 import { app } from './profiles/app.js';
 import { titan } from './profiles/titan.js';
+import { record } from './profiles/record.js';
+import { rule } from './profiles/rule.js';
 
 export { MAX_LENGTH } from './rules.js';
 export { SURFACES } from './profiles/app.js';
+export { RECORD_TYPES, RESERVED_PREFIXES } from './profiles/record.js';
 
 export const DEFAULT_PROFILE = 'generic';
 export const TIERS = ['section', 'block', 'element'];
@@ -31,6 +34,8 @@ function add(profile) {
 add(generic);
 add(app);
 add(titan);
+add(record);
+add(rule);
 
 export function hasProfile(name) {
   return Object.prototype.hasOwnProperty.call(registry, name);

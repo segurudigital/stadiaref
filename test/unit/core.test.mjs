@@ -1,11 +1,11 @@
-// stadiaref/core: the core rules, the three built-in profiles, the registry,
+// stadiaref/core: the core rules, the built-in profiles, the registry,
 // and a third-party profile registered through the public API.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { validate, classify, parse, registerProfile, profiles } from '../../src/core/index.js';
+import { validate, classify, parse, registerProfile, profiles, RECORD_TYPES, RESERVED_PREFIXES } from '../../src/core/index.js';
 import { classifyTitan } from '../../src/core/profiles/titan.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -47,7 +47,7 @@ describe('core rules', () => {
   });
 
   test('every profile inherits them', () => {
-    for (const profile of ['generic', 'app', 'titan']) {
+    for (const profile of ['generic', 'app', 'titan', 'record', 'rule']) {
       assert.equal(validate('ops-app-Jobs', { profile }).valid, false, profile);
       assert.equal(classify('ops-app-Jobs', { profile, context: { depth: 0, hasAddressedChildren: false } }), 'unclassified', profile);
     }
@@ -200,13 +200,75 @@ describe('titan profile', () => {
   });
 });
 
+describe('record profile', () => {
+  test('a server sequence and a tracking number', () => {
+    for (const address of ['m4c-job-1042', 'ec-enq-20931', 'm4c-ap-0007', 'ec-dlv-0401', 'rh-fb-260909-k3m7q', 'm4c-fb-240229-k3m7q']) {
+      assert.deepEqual(validate(address, { profile: 'record' }), { valid: true, problems: [] }, address);
+    }
+    assert.deepEqual(parse('m4c-job-1042', { profile: 'record' }).parts, { tenant: 'm4c', type: 'job', number: '1042' });
+    assert.deepEqual(parse('rh-fb-260909-k3m7q', { profile: 'record' }).parts, { tenant: 'rh', type: 'fb', number: '260909-k3m7q' });
+    assert.deepEqual(parse('acme-north-inv-0007', { profile: 'record' }).parts, { tenant: 'acme-north', type: 'inv', number: '0007' });
+  });
+
+  test('each closed type', () => {
+    assert.deepEqual(RECORD_TYPES, ['job', 'enq', 'quo', 'prp', 'ord', 'dlv', 'fb', 'apv', 'rq', 'set', 'inv', 'ap']);
+    for (const type of RECORD_TYPES) {
+      const address = 'm4c-' + type + '-1042';
+      assert.equal(validate(address, { profile: 'record' }).valid, true, address);
+      assert.equal(parse(address, { profile: 'record' }).parts.type, type, address);
+    }
+  });
+
+  test('a wrong type, upper case, a reserved prefix, and a malformed number', () => {
+    assert.deepEqual(validate('m4c-ticket-1042', { profile: 'record' }), { valid: false, problems: ['unknown record type'] });
+    const upper = validate('M4C-JOB-1042', { profile: 'record' });
+    assert.equal(upper.valid, false);
+    assert.ok(upper.problems.includes('uppercase letters'));
+    assert.equal(parse('M4C-JOB-1042', { profile: 'record' }).parts, null);
+    // The display form belongs to SDS. This profile checks the canonical form only.
+    assert.equal(validate('M4C·JOB-1042', { profile: 'record' }).valid, false);
+    assert.deepEqual(RESERVED_PREFIXES, ['hub', 'vulcan', 'sync', 'print']);
+    for (const prefix of RESERVED_PREFIXES) {
+      const address = prefix + '-job-1042';
+      assert.deepEqual(validate(address, { profile: 'record' }), { valid: false, problems: ['reserved prefix'] }, address);
+    }
+    for (const address of ['m4c-job-1042a', 'm4c-job-260909-k3m7', 'm4c-fb-261332-k3m7q', 'm4c-fb-260909-iiiii', 'm4c-fb-260229-k3m7q']) {
+      assert.deepEqual(validate(address, { profile: 'record' }), { valid: false, problems: ['malformed record number'] }, address);
+    }
+  });
+
+  test('a valid record address has no page tier', () => {
+    assert.equal(classify('m4c-job-1042', { profile: 'record' }), 'unclassified');
+    assert.equal(classify('m4c-ticket-1042', { profile: 'record' }), 'unclassified');
+  });
+});
+
+describe('rule profile', () => {
+  test('an sds rule id', () => {
+    for (const address of ['sds-g-04', 'sds-w-02', 'sds-o-07', 'sds-cl1']) {
+      assert.deepEqual(validate(address, { profile: 'rule' }), { valid: true, problems: [] }, address);
+    }
+    assert.deepEqual(parse('sds-g-04', { profile: 'rule' }).parts, { id: 'g-04' });
+    assert.equal(classify('sds-g-04', { profile: 'rule' }), 'unclassified');
+  });
+
+  test('upper case and a missing sds- prefix', () => {
+    const upper = validate('SDS-G-04', { profile: 'rule' });
+    assert.equal(upper.valid, false);
+    assert.ok(upper.problems.includes('uppercase letters'));
+    assert.deepEqual(validate('g-04', { profile: 'rule' }), { valid: false, problems: ['not an sds rule id (sds-<id>)'] });
+    assert.deepEqual(validate('sds', { profile: 'rule' }), { valid: false, problems: ['not an sds rule id (sds-<id>)'] });
+    assert.equal(parse('g-04', { profile: 'rule' }).parts, null);
+  });
+});
+
 describe('registry', () => {
   test('the built-in profiles are listed', () => {
-    for (const n of ['generic', 'app', 'titan']) assert.ok(profiles.includes(n), n);
+    for (const n of ['generic', 'app', 'titan', 'record', 'rule']) assert.ok(profiles.includes(n), n);
   });
 
   test('a taken name throws, so built-ins cannot be replaced', () => {
-    for (const name of ['generic', 'app', 'titan']) {
+    for (const name of ['generic', 'app', 'titan', 'record', 'rule']) {
       assert.throws(() => registerProfile({ name, classify: () => 'section' }), /already registered/);
     }
     registerProfile({ name: 'registry-once', classify: () => null });
@@ -272,7 +334,7 @@ test('dist/core.mjs imports in plain Node with no DOM globals', () => {
     const core = await import(${JSON.stringify(path.join(ROOT, 'dist/core.mjs'))});
     console.log(JSON.stringify([core.profiles, core.classify('home-hero-card-01', { profile: 'titan' })]));
   `], { encoding: 'utf8' });
-  assert.deepEqual(JSON.parse(out), [['generic', 'app', 'titan'], 'block']);
+  assert.deepEqual(JSON.parse(out), [['generic', 'app', 'titan', 'record', 'rule'], 'block']);
   const src = fs.readFileSync(path.join(ROOT, 'dist/core.mjs'), 'utf8');
   assert.ok(!/\b(document|window)\b/.test(src), 'no DOM access in core.mjs');
 });

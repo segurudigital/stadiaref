@@ -1,6 +1,6 @@
 // Imports every entry point and uses its types under strict settings.
 import stadiaref, { type Config, type StadiaRef } from 'stadiaref';
-import { classify, validate, parse, registerProfile, profiles, type Profile } from 'stadiaref/core';
+import { classify, validate, parse, registerProfile, profiles, RECORD_TYPES, RESERVED_PREFIXES, type Profile } from 'stadiaref/core';
 import stadiarefVite from 'stadiaref/vite';
 import stadiarefAstro from 'stadiaref/astro';
 import type { Plugin } from 'vite';
@@ -70,7 +70,11 @@ const t: string = classify('zeta-s01', { profile: name, context: { depth: 0, has
 const v: boolean = validate('Home_Hero').valid;
 const parts = parse('ops-app-jobs', { profile: 'app' }).parts;
 const names: readonly string[] = profiles;
-void t; void v; void parts; void names;
+const recordTypes: readonly string[] = RECORD_TYPES;
+const reserved: readonly string[] = RESERVED_PREFIXES;
+const recordValid: boolean = validate('m4c-job-1042', { profile: 'record' }).valid;
+const ruleId = parse('sds-g-04', { profile: 'rule' }).parts;
+void t; void v; void parts; void names; void recordTypes; void reserved; void recordValid; void ruleId;
 
 const plugin: Plugin = stadiarefVite({ profile: 'app', setup: './stadiaref.setup.js' });
 const integration: AstroIntegration = stadiarefAstro({ profile: 'titan', startHidden: true });

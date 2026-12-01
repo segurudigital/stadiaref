@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+### Added
+
+- **The `record` profile** checks a record address, `<tenant>-<type>-<number>`, such as `m4c-job-1042`. The tenant is the client. `hub`, `vulcan`, `sync` and `print` never start one. The type is one of `job`, `enq`, `quo`, `prp`, `ord`, `dlv`, `fb`, `apv`, `rq`, `set`, `inv` and `ap` (`ap` is accounts payable; an approval is `apv`). The number is a server sequence or a HUB tracking number (`260909-k3m7q`). A record address is not a `data-ref`, and it has no page tier. The display form (`M4C·JOB-1042`) stays with SDS.
+- **The `rule` profile** checks an SDS rule id, `sds-<id>`, such as `sds-g-04`. Pass either profile to `validate` and `parse` in `stadiaref/core`. Core spec 1.2.
+
 ### Changed
 
 - **WordPress settings copy** uses StadiaRef's names. The keys note says **1**, **2** and **3** tick tiers in **Show**. The Addresses card calls the choice a **profile** that sorts addresses into tiers. The class-to-ref note says the converter works in every builder, including the free plans, so "tiers" on that page only means section, block and element. The "Seguru Debug Toolbar is still active" notice is unchanged.
