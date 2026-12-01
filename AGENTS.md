@@ -7,6 +7,14 @@
 
 ---
 
+## Seguru + Argus (read this first)
+
+- **Seguru** is Samuel Clarke's studio (Seguru Digital). `stadiaref` is one of its code repos; the others sit beside it in `~/Developer/Seguru/`.
+- **Argus is the single tracker** for all Seguru work: https://claude.ai/artifact/UJSdHj67eJZH3BStMzqkts. Every task is an Argus card with a reference (`ARGUS-69`, `HUB-273`). The card's brief (goal, inputs, what done means, what waits on Samuel) is your task. Do only that card, in its own lane.
+- **Guardrails, whatever tool you are (Claude, Codex, Grok Build):** branch off the default branch; run this repo's local CI (the CI rule in this file) before the one push; open a **draft** PR whose title starts with the card reference. Never merge, mark ready, re-run or start a workflow, tag, publish, deploy to production or spend money. A failing check is reproduced and fixed locally, then pushed once.
+- **Questions:** a choice that changes the goal or can't be undone is Samuel's. Stop and put it in your close-out as one question with two to four options and a recommended default.
+- **Close out** with one line per card: `<REF> <done | built | blocked: reason | needs decision: question> <commit or PR>`. Only Claude sessions with Argus tools write to Argus (`~/Developer/Seguru/argus/docs/closeout.md`); never edit Argus data or publish its page from another tool.
+
 ## What this project is
 
 StadiaRef gives every part of the screen an address. It shows `data-ref` attributes as labels you can point at and copy, for websites, web apps and PWAs. Used for wireframe QA, design review, client feedback and debugging. It ships as a script tag, an npm package (with a Vite plugin and an Astro integration) and a WordPress plugin. It was called Seguru Debug Toolbar until 2.5.0; every 2.x name still works.
