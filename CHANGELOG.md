@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-01
+
 ### Added
 
 - **The `record` profile** checks a record address, `<tenant>-<type>-<number>`, such as `m4c-job-1042`. The tenant is the client. `hub`, `vulcan`, `sync` and `print` never start one. The type is one of `job`, `enq`, `quo`, `prp`, `ord`, `dlv`, `fb`, `apv`, `rq`, `set`, `inv` and `ap` (`ap` is accounts payable; an approval is `apv`). The number is a server sequence or a HUB tracking number (`260909-k3m7q`). A record address is not a `data-ref`, and it has no page tier. The display form (`M4C·JOB-1042`) stays with SDS.
@@ -16,6 +18,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 ### Changed
 
 - **WordPress settings copy** uses StadiaRef's names. The keys note says **1**, **2** and **3** tick tiers in **Show**. The Addresses card calls the choice a **profile** that sorts addresses into tiers. The class-to-ref note says the converter works in every builder, including the free plans, so "tiers" on that page only means section, block and element. The "Seguru Debug Toolbar is still active" notice is unchanged.
+
+### Fixed
+
+- **Local CI reliability.** The runner checks for Playwright Chromium up front and caps browser workers. Browser tests wait for position and toast conditions, and WordPress Playground starts more reliably on a cold run.
 
 ## [3.4.1] — 2026-11-07
 
