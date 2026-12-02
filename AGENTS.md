@@ -1,6 +1,6 @@
 # StadiaRef — agent context
 
-**Version:** 3.4.1
+**Version:** 3.5.0
 **Repo:** https://github.com/segurudigital/stadiaref
 **Maintained by:** Seguru Digital (hello@seguru.digital)
 **License:** MIT (see `LICENSE` and `NOTICE`)
@@ -55,7 +55,7 @@ When the version changes, update all of these:
 
 ## Release flow (maintainer)
 
-CI is local (`npm run ci:local`), not GitHub Actions. The Release workflow is disabled; its file records the build steps. Bump every version location, full `ci:local`, push `main`; build assets from a clean clone as `.github/workflows/release-assets.yml` does; GitHub release `v<version>` with `RELEASE_NOTES.md` and the three zips/js; npm publish the packed tgz from the maintainer login; then pin CDN/SRI and force-add the release zip. WordPress sees a new release when `stadiaref_github_release` expires (six hours).
+See [Maintaining StadiaRef](docs/maintaining.md) for the release procedure.
 
 ## Commands
 

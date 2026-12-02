@@ -54,11 +54,11 @@ Turn StadiaRef on and click something: that is where its value is (UI Master spe
 
 - [x] **`User` accepts `id` and `email` again,** deprecated and ignored, so 3.1-era TypeScript compiles. 3.2.0 had removed them from the type in a minor release. They go in 4.0.
 
-## Unreleased
+## 3.5.0 — record and rule profiles
 
 - [x] **`record` and `rule` profiles.** Record addresses (`m4c-job-1042`) and SDS rule ids (`sds-g-04`), checked through `stadiaref/core`. Record addresses are not `data-ref` values, and the display form stays with SDS.
 
-## 3.5 — reach
+## 3.6 — reach
 
 - **`npx stadiaref audit <path or URL>`:** the address inventory, duplicates and grammar check from the command line, for CI.
 - **A browser extension,** so StadiaRef can run on any page, including production sites with no plugin and screens with no build change.
