@@ -16,8 +16,8 @@ Or try it on any HTML file right now:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/stadiaref@3.4.1/dist/stadiaref.min.js"
-  integrity="sha384-6weoM4VfV9lkm+d2xTpgov9hmXJDZ+v+oktwDr7sBekz9hUyo0N6VbfExC7lRP0+"
+  src="https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js"
+  integrity="sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL"
   crossorigin="anonymous"
   defer></script>
 ```
@@ -82,8 +82,8 @@ Turn on **auto-address** and StadiaRef gives every section, block and element a 
   window.stadiarefConfig = { autoAddress: true };
 </script>
 <script
-  src="https://cdn.jsdelivr.net/npm/stadiaref@3.4.1/dist/stadiaref.min.js"
-  integrity="sha384-6weoM4VfV9lkm+d2xTpgov9hmXJDZ+v+oktwDr7sBekz9hUyo0N6VbfExC7lRP0+"
+  src="https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js"
+  integrity="sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL"
   crossorigin="anonymous"
   defer></script>
 ```
