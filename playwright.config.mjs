@@ -12,6 +12,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Cap local workers so an agent machine under load does not starve
+  // position asserts or the layer scroll budget (even 2 contended).
+  workers: process.env.CI ? undefined : 1,
   reporter: process.env.CI ? 'line' : 'list',
   use: {
     ...devices['Desktop Chrome'],

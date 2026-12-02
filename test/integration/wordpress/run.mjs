@@ -52,7 +52,16 @@ function assert(cond, message) {
   if (!cond) throw new Error(message);
 }
 
-function startWordPress() {
+function killPlayground(child) {
+  try { if (child && child.pid) process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ }
+  try {
+    for (const pid of execFileSync('lsof', ['-ti', 'tcp:' + PORT, '-sTCP:LISTEN'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean)) {
+      process.kill(Number(pid), 'SIGKILL');
+    }
+  } catch { /* nothing listening */ }
+}
+
+function spawnPlayground() {
   const bin = path.join(HERE, 'node_modules/.bin/wp-playground-cli');
   // WP_VERSION picks the WordPress version (default: the latest).
   const args = ['server', '--port', String(PORT), '--blueprint=./blueprint.json', '--blueprint-may-read-adjacent-files'];
@@ -63,24 +72,59 @@ function startWordPress() {
   let output = '';
   child.stdout.on('data', (d) => { output += d; });
   child.stderr.on('data', (d) => { output += d; });
-  const ready = (async () => {
-    for (let i = 0; i < 240; i++) {
+  // Cold Playground boots can exceed two minutes on a loaded agent machine.
+  const waitReady = async (attempts = 360) => {
+    for (let i = 0; i < attempts; i++) {
       if (child.exitCode !== null) throw new Error('Playground exited:\n' + output);
       if (output.includes('Ready!')) return;
       await new Promise((r) => setTimeout(r, 500));
     }
     throw new Error('Playground did not start:\n' + output);
-  })();
-  return { child, ready };
+  };
+  return { child, waitReady, getOutput: () => output };
+}
+
+// After "Ready!", the first HTTP responses can still hang on a cold boot.
+async function warmHttp() {
+  for (let i = 0; i < 90; i++) {
+    try {
+      const res = await fetch(BASE + '/wp-login.php', { signal: AbortSignal.timeout(5000) });
+      if (res.status > 0) return;
+    } catch { /* not ready yet */ }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error('Playground accepted Ready! but /wp-login.php never answered');
+}
+
+// One retry of the boot only (not of the tests) for a cold Playground timeout.
+async function startWordPress() {
+  let lastErr;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const server = spawnPlayground();
+    try {
+      await server.waitReady();
+      await warmHttp();
+      return { child: server.child, ready: Promise.resolve() };
+    } catch (err) {
+      lastErr = err;
+      killPlayground(server.child);
+      await new Promise((r) => setTimeout(r, 1000));
+      if (attempt === 1) console.log('Playground boot timed out; retrying once…');
+    }
+  }
+  throw lastErr;
 }
 
 async function login(page) {
   // The first requests after a cold start can be slow (Playground warms up).
-  try { await page.goto(BASE + '/wp-login.php'); } catch { await page.goto(BASE + '/wp-login.php'); }
-  await page.fill('#user_login', 'admin');
-  await page.fill('#user_pass', 'password');
-  await page.click('#wp-submit');
-  await page.waitForURL(/wp-admin/);
+  const once = async () => {
+    try { await page.goto(BASE + '/wp-login.php', { timeout: 120000 }); } catch { await page.goto(BASE + '/wp-login.php', { timeout: 120000 }); }
+    await page.fill('#user_login', 'admin');
+    await page.fill('#user_pass', 'password');
+    await page.click('#wp-submit');
+    await page.waitForURL(/wp-admin/, { timeout: 120000 });
+  };
+  try { await once(); } catch { await once(); }
 }
 
 // Upload a plugin zip through Plugins → Add New → Upload. When the plugin is
@@ -142,10 +186,10 @@ for (const [name, file] of Object.entries(ZIPS)) {
   }
 }
 
-const wpServer = startWordPress();
+const wpServer = await startWordPress();
 const browser = await chromium.launch();
 const admin = await browser.newPage();
-admin.setDefaultTimeout(60000);
+admin.setDefaultTimeout(120000);
 
 try {
   await check('WordPress ' + (process.env.WP_VERSION || '(latest)') + ' on PHP ' + (process.env.PHP_VERSION || '8.3') + ' starts', () => wpServer.ready);

@@ -32,8 +32,10 @@ test.describe('Pick', () => {
     expect(await chipParts(page)).toEqual(['shop-grid', 'card-06', 'text-02-06-price']);
     expect(await chipHint(page)).toBe('Click copies shop-grid-text-02-06-price. Up arrow selects the block, Esc leaves pick mode.');
     await expect(shadow(page, '.stadiaref-highlight--pick-current')).toBeVisible();
-    const [frame, el] = [await shadow(page, '.stadiaref-highlight--pick-current').boundingBox(), await page.locator('#price').boundingBox()];
-    expect(Math.abs(frame.x - el.x)).toBeLessThan(2);
+    await expect(async () => {
+      const [frame, el] = [await shadow(page, '.stadiaref-highlight--pick-current').boundingBox(), await page.locator('#price').boundingBox()];
+      expect(Math.abs(frame.x - el.x)).toBeLessThan(2);
+    }).toPass();
 
     await page.mouse.down();
     await page.mouse.up();
@@ -78,7 +80,7 @@ test.describe('Pick', () => {
     await page.mouse.move(...await center(page, '#top'));
     await expect(shadow(page, '.stadiaref-pick-chip__parts')).toHaveText('No address here');
     await page.mouse.click(...await center(page, '#top'));
-    await page.waitForTimeout(100);
+    await settle(page);
     expect(await events(page, 'address-click')).toHaveLength(0);
   });
 
@@ -152,8 +154,10 @@ test.describe('Find', () => {
     await page.keyboard.press('Enter');
     await expect(shadow(page, '.stadiaref-highlight--find')).toBeVisible();
     await settle(page);
-    const [frame, el] = [await shadow(page, '.stadiaref-highlight--find').boundingBox(), await page.locator('[data-ref="shop-grid-card-07-title"]').boundingBox()];
-    expect(Math.abs(frame.y - el.y)).toBeLessThan(3);
+    await expect(async () => {
+      const [frame, el] = [await shadow(page, '.stadiaref-highlight--find').boundingBox(), await page.locator('[data-ref="shop-grid-card-07-title"]').boundingBox()];
+      expect(Math.abs(frame.y - el.y)).toBeLessThan(3);
+    }).toPass();
     await shadow(page, '.stadiaref-find__row').first().click();
     const [click] = await eventsSoon(page, 'address-click');
     expect(click.detail).toMatchObject({ address: 'shop-grid-card-06-title', source: 'find', copied: true });

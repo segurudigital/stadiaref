@@ -7,6 +7,8 @@
 //   npm run ci:local -- --list          the steps, in order
 // The secret scan over the Git history runs only in CI.
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 
 // [name, command, in --quick]. Keep in step with ci.yml.
 const steps = [
@@ -34,9 +36,34 @@ if (fromAt !== -1 && !names.includes(from)) {
   process.exit(2);
 }
 
+// Agents sometimes set PLAYWRIGHT_BROWSERS_PATH to an empty sandbox cache.
+// Fail fast with the fix instead of downloading or sitting in a long browser step.
+async function ensurePlaywrightChromium() {
+  const pkg = path.resolve(import.meta.dirname, '..', 'node_modules', '@playwright', 'test');
+  if (!fs.existsSync(pkg)) {
+    console.error('ci:local: @playwright/test is not installed. Run the install step first.');
+    process.exit(1);
+  }
+  let executablePath;
+  try {
+    const { chromium } = await import('@playwright/test');
+    executablePath = chromium.executablePath();
+  } catch {
+    console.error('ci:local: could not resolve Playwright Chromium.');
+    console.error('unset PLAYWRIGHT_BROWSERS_PATH, or run npx playwright install chromium');
+    process.exit(1);
+  }
+  if (!executablePath || !fs.existsSync(executablePath)) {
+    console.error('ci:local: Playwright Chromium is missing' + (executablePath ? ` at ${executablePath}` : '') + '.');
+    console.error('unset PLAYWRIGHT_BROWSERS_PATH, or run npx playwright install chromium');
+    process.exit(1);
+  }
+}
+
 const start = Date.now();
 for (const [name, cmd, inQuick] of steps.slice(from ? names.indexOf(from) : 0)) {
   if (quick && !inQuick) continue;
+  if (name === 'browser') await ensurePlaywrightChromium();
   console.log(`\n── ${name}: ${cmd}`);
   const t = Date.now();
   const r = spawnSync(cmd, { stdio: 'inherit', shell: true });

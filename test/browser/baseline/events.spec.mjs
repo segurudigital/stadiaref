@@ -3,7 +3,7 @@
 // baseline-2x/ covers them.
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { harness, open, recordEvents, events, eventsSoon, clearEvents, shadow } from './helpers.mjs';
+import { harness, open, recordEvents, events, eventsSoon, clearEvents, shadow, settle } from './helpers.mjs';
 
 const pkg = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
 
@@ -113,12 +113,14 @@ test('Tree row copy button copies and emits address-click (source tree); row cli
   expect(click.detail).toMatchObject({ address: 'home-features', source: 'tree', copied: true });
   await clearEvents(page);
   await rows.nth(0).click();
-  await page.waitForTimeout(100);
+  await settle(page);
   expect(await events(page, 'address-click')).toHaveLength(0);
   // The jump frame is drawn in StadiaRef's shadow root over the element.
   await expect(shadow(page, '.stadiaref-highlight--jump')).toBeVisible();
-  const [frame, target] = [await shadow(page, '.stadiaref-highlight--jump').boundingBox(), await page.locator('[data-ref="home-hero"]').boundingBox()];
-  expect(Math.abs(frame.y - target.y)).toBeLessThan(2);
+  await expect(async () => {
+    const [frame, target] = [await shadow(page, '.stadiaref-highlight--jump').boundingBox(), await page.locator('[data-ref="home-hero"]').boundingBox()];
+    expect(Math.abs(frame.y - target.y)).toBeLessThan(2);
+  }).toPass();
   expect(await page.evaluate(() => document.querySelector('[data-ref="home-hero"]').className)).toBe('');
 });
 
