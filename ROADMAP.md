@@ -58,7 +58,11 @@ Turn StadiaRef on and click something: that is where its value is (UI Master spe
 
 - [x] **`record` and `rule` profiles.** Record addresses (`m4c-job-1042`) and SDS rule ids (`sds-g-04`), checked through `stadiaref/core`. Record addresses are not `data-ref` values, and the display form stays with SDS.
 
-## 3.6 — reach
+## 3.6.0 — Titan 3.8 and SDS 3.8
+
+- [x] **`titan` and `record` match Titan 3.8 and SDS 3.8.** Titan's element roles, bare `loop` and `form` wrappers as blocks, and SDS's tenant and number rules, with SDS's address vectors as a test fixture. Core spec 1.3.
+
+## 3.7 — reach
 
 - **`npx stadiaref audit <path or URL>`:** the address inventory, duplicates and grammar check from the command line, for CI.
 - **A browser extension,** so StadiaRef can run on any page, including production sites with no plugin and screens with no build change.
