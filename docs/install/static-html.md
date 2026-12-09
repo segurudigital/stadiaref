@@ -7,8 +7,8 @@ No build step. One script tag.
 ```html
 <!-- Exact version and integrity: upgrades are always deliberate -->
 <script
-  src="https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js"
-  integrity="sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL"
+  src="https://cdn.jsdelivr.net/npm/stadiaref@3.6.0/dist/stadiaref.min.js"
+  integrity="sha384-GXC5F+8ojMNxUdrJtmbMd4tw9o0COUHw3kQotlqxp9MWNl5bsJ9UHGOeHHu0Yavm"
   crossorigin="anonymous"
   defer></script>
 ```
@@ -36,8 +36,8 @@ Set `window.stadiarefConfig` before the script tag:
   };
 </script>
 <script
-  src="https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js"
-  integrity="sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL"
+  src="https://cdn.jsdelivr.net/npm/stadiaref@3.6.0/dist/stadiaref.min.js"
+  integrity="sha384-GXC5F+8ojMNxUdrJtmbMd4tw9o0COUHw3kQotlqxp9MWNl5bsJ9UHGOeHHu0Yavm"
   crossorigin="anonymous"
   defer></script>
 ```
@@ -46,8 +46,8 @@ For a quick one-off, a few keys also work as attributes on the script tag:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js"
-  integrity="sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL"
+  src="https://cdn.jsdelivr.net/npm/stadiaref@3.6.0/dist/stadiaref.min.js"
+  integrity="sha384-GXC5F+8ojMNxUdrJtmbMd4tw9o0COUHw3kQotlqxp9MWNl5bsJ9UHGOeHHu0Yavm"
   crossorigin="anonymous"
   data-profile="generic"
   data-labels="icons"
@@ -107,7 +107,7 @@ Add addresses in your section files:
 To survey a page without touching its markup, save this as a bookmark and click it on any page:
 
 ```text
-javascript:(()=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js';s.integrity='sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL';s.crossOrigin='anonymous';s.onload=()=>window.stadiaref.show();document.head.appendChild(s)})()
+javascript:(()=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/stadiaref@3.6.0/dist/stadiaref.min.js';s.integrity='sha384-GXC5F+8ojMNxUdrJtmbMd4tw9o0COUHw3kQotlqxp9MWNl5bsJ9UHGOeHHu0Yavm';s.crossOrigin='anonymous';s.onload=()=>window.stadiaref.show();document.head.appendChild(s)})()
 ```
 
 It loads StadiaRef in your tab only. Nobody else sees it. A site with a strict Content Security Policy will block it.

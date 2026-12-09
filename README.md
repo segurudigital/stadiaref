@@ -51,8 +51,8 @@ The shortest path, for any HTML page:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js"
-  integrity="sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL"
+  src="https://cdn.jsdelivr.net/npm/stadiaref@3.6.0/dist/stadiaref.min.js"
+  integrity="sha384-GXC5F+8ojMNxUdrJtmbMd4tw9o0COUHw3kQotlqxp9MWNl5bsJ9UHGOeHHu0Yavm"
   crossorigin="anonymous"
   defer></script>
 ```
