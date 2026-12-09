@@ -1,6 +1,6 @@
 # StadiaRef — agent context
 
-**Version:** 3.5.0
+**Version:** 3.6.0
 **Repo:** https://github.com/segurudigital/stadiaref
 **Maintained by:** Seguru Digital (hello@seguru.digital)
 **License:** MIT (see `LICENSE` and `NOTICE`)
