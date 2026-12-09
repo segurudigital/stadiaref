@@ -169,6 +169,32 @@ describe('titan profile', () => {
     assert.equal(classifyTitan('home-cards-list-01-01-items'), 'element');
   });
 
+  test("Titan 3.8's element roles, a closed list (STADIA-22)", () => {
+    // Titan lint's content roles (lint-foundation.mjs isContentRef) plus nav.
+    for (const role of ['richtext', 'button', 'img', 'embed', 'video', 'nav', 'product', 'products', 'meta', 'spec', 'item']) {
+      const a = 'hom-hero-' + role + '-01-01-body';
+      assert.equal(classify(a, { profile: 'titan' }), 'element', a);
+      assert.equal(classifyTitan(a), 'element', a);
+    }
+    assert.deepEqual(parse('hom-hero-richtext-01-01-body', { profile: 'titan' }).parts, { tier: 'element', prefix: 'hom-hero', element: 'richtext', number: '01', instance: '01', role: 'body' });
+    assert.equal(classify('hom-hero-heading-01-01-h1', { profile: 'titan' }), 'element');
+    // Closed: a role word Titan doesn't list is not an element.
+    assert.equal(classify('hom-hero-widget-01-01-body', { profile: 'titan' }), 'section');
+    // item stays a block type too.
+    assert.equal(classify('hom-faq-item-01', { profile: 'titan' }), 'block');
+  });
+
+  test('a bare loop or form wrapper is a block (Titan 3.8)', () => {
+    for (const a of ['pdp-related-loop', 'shp-grid-loop', 'evt-signup-form', 'team-v2-news-loop']) {
+      assert.equal(classify(a, { profile: 'titan' }), 'block', a);
+    }
+    assert.deepEqual(parse('pdp-related-loop', { profile: 'titan' }).parts, { tier: 'block', prefix: 'pdp-related', blockType: 'loop', number: null });
+    // Two segments is still a section.
+    assert.equal(classify('shp-loop', { profile: 'titan' }), 'section');
+    // The list element whose role is loop stays an element.
+    assert.equal(classify('pdp-related-list-01-01-loop', { profile: 'titan' }), 'element');
+  });
+
   test('needs no context; context is ignored', () => {
     assert.equal(classify('home-hero-card-01', { profile: 'titan', context: { depth: 0, hasAddressedChildren: false } }), 'block');
   });
@@ -207,7 +233,39 @@ describe('record profile', () => {
     }
     assert.deepEqual(parse('m4c-job-1042', { profile: 'record' }).parts, { tenant: 'm4c', type: 'job', number: '1042' });
     assert.deepEqual(parse('rh-fb-260909-k3m7q', { profile: 'record' }).parts, { tenant: 'rh', type: 'fb', number: '260909-k3m7q' });
-    assert.deepEqual(parse('acme-north-inv-0007', { profile: 'record' }).parts, { tenant: 'acme-north', type: 'inv', number: '0007' });
+    assert.deepEqual(parse('acme1-inv-0007', { profile: 'record' }).parts, { tenant: 'acme1', type: 'inv', number: '0007' });
+  });
+
+  test('the SDS address vectors (test/fixtures/sds/address-vectors.json)', () => {
+    // Copied from SDS packages/objects/address-vectors.json. SDS reads the
+    // display form and normalises; this profile checks the stored form, so
+    // ok cases are checked by their stored form and refused cases as typed.
+    const vectors = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/sds/address-vectors.json'), 'utf8'));
+    for (const { stored } of vectors.ok) {
+      assert.deepEqual(validate(stored, { profile: 'record' }), { valid: true, problems: [] }, stored);
+    }
+    const expect = { tenant: /^malformed tenant/, number: /^malformed record number$/, reserved: /^reserved prefix$/, type: /^unknown record type$/ };
+    for (const { in: address, problem } of vectors.refused) {
+      const got = validate(address, { profile: 'record' });
+      assert.equal(got.valid, false, JSON.stringify(address));
+      if (expect[problem] && address === address.trim().toLowerCase()) {
+        assert.ok(got.problems.some((p) => expect[problem].test(p)), address + ': ' + got.problems.join(', '));
+      }
+    }
+  });
+
+  test('a tenant is one segment of 2 to 12 letters and digits with a letter (SDS)', () => {
+    for (const address of ['m-job-1042', '1234-job-1042', 'acme-north-inv-0007', 'abcdefghijklm-job-1']) {
+      assert.deepEqual(validate(address, { profile: 'record' }).problems, ['malformed tenant (2 to 12 letters and digits, at least one letter)'], address);
+    }
+    for (const address of ['ec-job-1', 'm4c-job-1', 'abcdefghijkl-job-1', '4u-job-1']) {
+      assert.equal(validate(address, { profile: 'record' }).valid, true, address);
+    }
+  });
+
+  test('a sequence number has at most 12 digits (SDS)', () => {
+    assert.equal(validate('m4c-job-123456789012', { profile: 'record' }).valid, true);
+    assert.deepEqual(validate('m4c-job-1234567890123', { profile: 'record' }).problems, ['malformed record number']);
   });
 
   test('each closed type', () => {

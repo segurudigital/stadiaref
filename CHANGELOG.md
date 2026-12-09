@@ -8,6 +8,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+For 3.6.0. Brings the `titan` and `record` profiles in line with Titan 3.8 and SDS 3.8. Core spec 1.3.
+
+### Changed
+
+- **`titan` knows Titan 3.8's element roles.** `richtext`, `img`, `button`, `embed`, `video`, `nav`, `product`, `products`, `meta`, `spec` and `item` join the element nouns, so `hom-hero-richtext-01-01-body` is an element, as Titan files it, not a section. The list is closed, as Titan's lint list is: another role word still doesn't make an element. The 2.x `classifyDataRef()` uses the same grammar and learns them too.
+- **`titan` reads a bare `loop` or `form` wrapper as a block** (`pdp-related-loop`, as in Titan's own fixtures). It was a section. `parse` gives it `number: null`.
+- **`record` checks the tenant and number as SDS does.** A tenant is one segment of 2 to 12 letters and digits with at least one letter, so `m-job-1042`, `1234-job-1042` and `acme-north-inv-0007` are refused. A sequence number has at most 12 digits. SDS's 30 address vectors are now a test fixture, so the two can't drift apart unseen. Core spec 1.3 says why this is a fix rather than a breaking change.
+- **Docs:** the Titan examples use Titan's three-letter page codes (`hom-hero-heading-01-01-h1`).
+
 ## [3.5.0] - 2026-12-01
 
 ### Added

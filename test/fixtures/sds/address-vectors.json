@@ -1,0 +1,37 @@
+{
+  "$comment": "Test vectors for the record profile (SDS 3.7.2, SDS-69). Every implementation of the address parser (packages/objects, the Starter's messages.py, Vulcan's PHP, anything else) must give these results. ok cases give the stored and shown forms; refused cases give the problem: empty, shape, tenant, reserved, type or number.",
+  "ok": [
+    { "in": "m4c-job-1042", "stored": "m4c-job-1042", "shown": "M4C·JOB-1042" },
+    { "in": "M4C·JOB-1042", "stored": "m4c-job-1042", "shown": "M4C·JOB-1042" },
+    { "in": "m4c·job-1042", "stored": "m4c-job-1042", "shown": "M4C·JOB-1042" },
+    { "in": " M4C-JOB-1042 ", "stored": "m4c-job-1042", "shown": "M4C·JOB-1042" },
+    { "in": "m4c · job-1042", "stored": "m4c-job-1042", "shown": "M4C·JOB-1042" },
+    { "in": "ec-dlv-0401", "stored": "ec-dlv-0401", "shown": "EC·DLV-0401" },
+    { "in": "RH-FB-260909-K3M7Q", "stored": "rh-fb-260909-k3m7q", "shown": "RH·FB-260909-K3M7Q" },
+    { "in": "rh-fb-260909-k3mlo", "stored": "rh-fb-260909-k3m10", "shown": "RH·FB-260909-K3M10" },
+    { "in": "mbf-ord-20931", "stored": "mbf-ord-20931", "shown": "MBF·ORD-20931" },
+    { "in": "hl-prp-0421", "stored": "hl-prp-0421", "shown": "HL·PRP-0421" },
+    { "in": "ec-set-0007", "stored": "ec-set-0007", "shown": "EC·SET-0007" },
+    { "in": "EC·INV-1203", "stored": "ec-inv-1203", "shown": "EC·INV-1203" },
+    { "in": "m4c-apv-0042", "stored": "m4c-apv-0042", "shown": "M4C·APV-0042" },
+    { "in": "ec-ap-0011", "stored": "ec-ap-0011", "shown": "EC·AP-0011" },
+    { "in": "rh-fb-280229-k3m7q", "stored": "rh-fb-280229-k3m7q", "shown": "RH·FB-280229-K3M7Q" }
+  ],
+  "refused": [
+    { "in": "", "problem": "empty" },
+    { "in": "   ", "problem": "empty" },
+    { "in": "m4c1042", "problem": "shape" },
+    { "in": "HUB·DLV-0401", "problem": "reserved" },
+    { "in": "hub-dlv-0401", "problem": "reserved" },
+    { "in": "m-job-1042", "problem": "tenant" },
+    { "in": "1234-job-1042", "problem": "tenant" },
+    { "in": "m4c-xyz-1042", "problem": "type" },
+    { "in": "m4c-job-12a", "problem": "number" },
+    { "in": "m4c-job-1234567890123", "problem": "number" },
+    { "in": "rh-fb-261309-k3m7q", "problem": "number" },
+    { "in": "rh-fb-260909-k3m7u", "problem": "number" },
+    { "in": "rh-fb-260231-k3m7q", "problem": "number" },
+    { "in": "rh-fb-260431-k3m7q", "problem": "number" },
+    { "in": "rh-fb-250229-k3m7q", "problem": "number" }
+  ]
+}

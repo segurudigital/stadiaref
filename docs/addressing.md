@@ -133,13 +133,14 @@ For Seguru Titan Foundations. Here the tier is read from the address itself, so 
 
 | Tier | Shape | Example |
 |---|---|---|
-| Section | `<page>-<section>` | `home-hero` |
-| Block | `<page>-<section>-<block-type>-<NN>` | `home-hero-card-01` |
-| Element | `<page>-<section>-<element>-<NN>-<instance>-<role>` | `home-hero-heading-01-01-primary` |
+| Section | `<page>-<section>` | `hom-hero` |
+| Block | `<page>-<section>-<block-type>-<NN>` | `hom-hero-card-01` |
+| Element | `<page>-<section>-<element>-<NN>-<instance>-<role>` | `hom-hero-heading-01-01-h1` |
 
 - Block types: `card`, `row`, `item`, `tab`, `slide`, `step`, `cell`, `column`, `panel`, `quote`, `entry`, `loop`, `form`.
-- Element nouns: `heading`, `text`, `image`, `cta`, `media`, `link`, `wrapper`, `list`.
-- `loop` and `form` wrap a region the site renders itself, such as a posts loop or a form plugin (`home-news-loop-01`, `home-contact-form-01`). Only the wrapper is addressed.
+- Element nouns: `heading`, `text`, `richtext`, `image`, `img`, `cta`, `link`, `button`, `media`, `embed`, `video`, `wrapper`, `list`, `nav`, `product`, `products`, `meta`, `spec`, `item`. This is a closed list, matching Titan's: another role word doesn't make an element.
+- `loop` and `form` wrap a region the site renders itself, such as a posts loop or a form plugin (`hom-news-loop-01`, `hom-contact-form-01`, or bare: `pdp-related-loop`). Only the wrapper is addressed.
+- Titan writes a three-letter page code (`hom`, `abt`, `pdp`).
 - `NN` and `instance` are two digits.
 - The page part may contain hyphens (`about-team-hero`).
 

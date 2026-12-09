@@ -152,25 +152,31 @@ The tier is read from the address itself, so it can be checked without a page. T
 |---|---|---|---|
 | 1 | `element` | at least 6 segments | an element noun, then two digits, then two digits, then a segment that is not all digits |
 | 2 | `block` | at least 4 segments | a block type, then two digits |
+| 2b | `block` | at least 3 segments | `loop` or `form`, with no number (a bare slot wrapper) |
 | 3 | `section` | at least 2 segments | a segment that is not all digits |
 
 Anything else is `unclassified`.
 
 - **Block types:** `card`, `row`, `item`, `tab`, `slide`, `step`, `cell`, `column`, `panel`, `quote`, `entry`, `loop`, `form`.
-- **Element nouns:** `heading`, `text`, `image`, `cta`, `media`, `link`, `wrapper`, `list`.
-- `loop` and `form` are slot wrappers: the element around a region the endpoint renders, such as a posts loop or a form plugin's fields. The wrapper carries the address and nothing inside the region is addressed. `list` is a list's content element (`home-cards-list-01-02-items`). All three were added in 1.1.
+- **Element nouns:** `heading`, `text`, `richtext`, `image`, `img`, `cta`, `link`, `button`, `media`, `embed`, `video`, `wrapper`, `list`, `nav`, `product`, `products`, `meta`, `spec`, `item`.
+- The element nouns are a closed list: Titan's content roles (Titan 3.8 lint, plus `nav` from its reader) and StadiaRef's own `media` and `wrapper`. A role word not on the list doesn't make an element. The nouns from `richtext` on, other than `list`, were added in 1.3.
+- `loop` and `form` are slot wrappers: the element around a region the endpoint renders, such as a posts loop or a form plugin's fields. The wrapper carries the address and nothing inside the region is addressed. A wrapper may be numbered (`hom-news-loop-01`) or bare (`pdp-related-loop`, from 1.3). `list` is a list's content element (`hom-cards-list-01-02-items`). `loop`, `form` and `list` were added in 1.1.
+- `item` is both a block type (`hom-faq-item-01`) and an element noun (`hom-faq-item-01-01-q`). The shape tells them apart.
 - **Two digits** means exactly two, such as `01` or `12`; `1` and `001` don't match.
 
 | Tier | Shape | Example |
 |---|---|---|
-| `section` | `<page>-<section>` | `home-hero` |
-| `block` | `<page>-<section>-<block-type>-<NN>` | `home-hero-card-01` |
-| `element` | `<page>-<section>-<element>-<NN>-<instance>-<role>` | `home-hero-heading-01-01-primary` |
+| `section` | `<page>-<section>` | `hom-hero` |
+| `block` | `<page>-<section>-<block-type>-<NN>` | `hom-hero-card-01` |
+| `block` | `<page>-<section>-loop` or `-form` | `pdp-related-loop` |
+| `element` | `<page>-<section>-<element>-<NN>-<instance>-<role>` | `hom-hero-heading-01-01-h1` |
+
+Titan writes a three-letter page code (`hom`, `abt`, `pdp`) and keeps an address to 60 characters. The profile also reads longer page parts (`home`, `team-v2`), as it always has.
 
 - **Valid:** passes the core rules, and places in one of the three tiers. An address that can't be placed is invalid under this profile ("doesn't match the Titan grammar").
 - **Parse:**
   - element: `{ tier, prefix, element, number, instance, role }`, where `prefix` is everything before the element noun.
-  - block: `{ tier, prefix, blockType, number }`.
+  - block: `{ tier, prefix, blockType, number }`. A bare wrapper's `number` is `null`.
   - section: `{ tier, segments }`.
 
 ### 8.4 `record`
@@ -179,13 +185,14 @@ A record address, such as `m4c-job-1042`. It names a record. It is never a `data
 
 Shape: `<tenant>-<type>-<number>`, lower case.
 
-- **Tenant:** the client's code. It may contain hyphens (`acme-north`). Seguru's own records use Seguru's code.
+- **Tenant:** the client's code, one segment of 2 to 12 letters and digits with at least one letter (`m4c`, `ec`, `mbf`). Seguru's own records use Seguru's code. From 1.3; 1.2 let a tenant hold hyphens, which SDS never did.
 - **Reserved prefixes:** `hub`, `vulcan`, `sync`, `print`. They never start a record address, so none of them is a tenant.
 - **Types:** `job`, `enq`, `quo`, `prp`, `ord`, `dlv`, `fb`, `apv`, `rq`, `set`, `inv`, `ap`.
   A new type is a change to this profile. `quo` is a quote and `prp` is a proposal. `ap` is accounts payable only; an approval is `apv`.
-- **Number:** a server sequence, one or more digits (`1042`, `0007`, `0401`), or the HUB tracking form when the client mints it offline: a date `YYMMDD` in the years 2000–2099, a hyphen, and five Crockford Base32 symbols. The symbols are `0-9` and `a-z` without `i`, `l`, `o` or `u`, so `260909-k3m7q` is a tracking number and `260909-iiiii` is not. A six-digit segment followed by five symbols is the tracking form, and the date must be a real day.
+- **Number:** a server sequence, 1 to 12 digits (`1042`, `0007`, `0401`), or the HUB tracking form when the client mints it offline: a date `YYMMDD` in the years 2000–2099, a hyphen, and five Crockford Base32 symbols. The symbols are `0-9` and `a-z` without `i`, `l`, `o` or `u`, so `260909-k3m7q` is a tracking number and `260909-iiiii` is not. A six-digit segment followed by five symbols is the tracking form, and the date must be a real day.
 - An address is unique within its tenant and type, and is never reused. That is a property of the records. `validate` checks one address, so it does not check uniqueness.
 - The display form (`M4C·JOB-1042`, upper case, with a middle dot) belongs to SDS. This profile checks the canonical form only.
+- SDS's test vectors (`packages/objects/address-vectors.json`) are copied into StadiaRef's tests, so the two can't drift apart unseen.
 
 **Parse:** `{ tenant, type, number }`.
 
@@ -197,6 +204,9 @@ Shape: `<tenant>-<type>-<number>`, lower case.
 | `m4c-ticket-1042` | invalid |
 | `hub-job-1042` | invalid |
 | `m4c-job-1042a` | invalid |
+| `m-job-1042` | invalid |
+| `1234-job-1042` | invalid |
+| `m4c-job-1234567890123` | invalid |
 | `M4C-JOB-1042` | invalid |
 
 ### 8.5 `rule`
@@ -233,6 +243,10 @@ Validity under the page profiles, and the tier under `titan`. (Under `generic` a
 | `home-cards-list-01-02-items` | valid | valid | invalid | element |
 | `home-news-loop-01` | valid | valid | invalid | block |
 | `home-contact-form-01` | valid | valid | invalid | block |
+| `hom-hero-heading-01-01-h1` | valid | valid | invalid | element |
+| `hom-hero-richtext-01-01-body` | valid | valid | invalid | element |
+| `hom-hero-widget-01-01-body` | valid | valid | invalid | section |
+| `pdp-related-loop` | valid | valid | invalid | block |
 | `about-team-hero` | valid | valid | invalid | section |
 | `home` | valid | valid | invalid | unclassified |
 | `hero-card-01` | valid | valid | invalid | unclassified |
@@ -265,10 +279,13 @@ Tiers from nesting, under `generic` or `app`:
 
 This spec is versioned on its own. A minor version may add built-in surfaces, block types, element nouns or profiles. A change that makes a valid address invalid, or changes the tier of a valid address under a built-in profile, needs a major version.
 
-One exception follows from how `titan` works. Its section rule (order 3 in [8.3](#83-titan)) is a fallback, so an address shaped as a block or element whose noun the profile doesn't know yet is placed as a section, or not at all. Adding that noun in a minor version moves such an address to the tier its shape always said. That is the purpose of adding the noun, not a breaking change.
+Two exceptions. The first follows from how `titan` works. Its section rule (order 3 in [8.3](#83-titan)) is a fallback, so an address shaped as a block or element whose noun the profile doesn't know yet is placed as a section, or not at all. Adding that noun in a minor version moves such an address to the tier its shape always said. That is the purpose of adding the noun, not a breaking change. The same holds for the bare `loop` and `form` wrappers in 1.3, which the section rule placed as sections.
+
+The second: `record` checks addresses whose rules SDS and the kernel's record profile own. Where StadiaRef was looser than them, bringing it in line is a fix, even when an address it took is now refused (1.3).
 
 | Version | StadiaRef | Change |
 |---|---|---|
-| 1.2 | unreleased | `record` (record addresses such as `m4c-job-1042`) and `rule` (SDS rule ids such as `sds-g-04`). Neither is a `data-ref` profile |
+| 1.3 | 3.6.0 | `titan`: the element nouns `richtext`, `img`, `button`, `embed`, `video`, `nav`, `product`, `products`, `meta`, `spec` and `item` (Titan 3.8), and bare `loop` and `form` wrappers as blocks. `record`: a tenant is one segment of 2 to 12 letters and digits with a letter, and a sequence has at most 12 digits (SDS's record profile). Both exceptions above |
+| 1.2 | 3.5.0 | `record` (record addresses such as `m4c-job-1042`) and `rule` (SDS rule ids such as `sds-g-04`). Neither is a `data-ref` profile |
 | 1.1 | 3.2.0 | `titan`: the block types `loop` and `form` (slot wrappers, Titan data-ref 5.3) and the element noun `list` (Titan's list rule). The exception above |
 | 1.0 | 3.0.0 | First version |
