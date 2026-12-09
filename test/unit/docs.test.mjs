@@ -59,8 +59,8 @@ for (const file of FILES) {
 
 test('CDN examples pin the current release and carry its integrity hash', () => {
   const text = FILES.map((file) => fs.readFileSync(file, 'utf8')).join('\n');
-  const url = 'https://cdn.jsdelivr.net/npm/stadiaref@3.5.0/dist/stadiaref.min.js';
-  const integrity = 'sha384-jTRo6xdPMLyl1Oy/WX3TFHo6Fsi0vGpd6OX15aFfsZulRTRMM8axu8M4/LkcVamL';
+  const url = 'https://cdn.jsdelivr.net/npm/stadiaref@3.6.0/dist/stadiaref.min.js';
+  const integrity = 'sha384-GXC5F+8ojMNxUdrJtmbMd4tw9o0COUHw3kQotlqxp9MWNl5bsJ9UHGOeHHu0Yavm';
   const urls = text.split(url).length - 1;
   const hashes = text.split(integrity).length - 1;
   assert.ok(urls > 0, 'at least one CDN example');
