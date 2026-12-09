@@ -82,13 +82,25 @@ var BLOCK_TYPES = {
 var ELEMENT_NOUNS = {
   heading: 1,
   text: 1,
+  richtext: 1,
   image: 1,
+  img: 1,
   cta: 1,
-  media: 1,
   link: 1,
+  button: 1,
+  media: 1,
+  embed: 1,
+  video: 1,
   wrapper: 1,
-  list: 1
+  list: 1,
+  nav: 1,
+  product: 1,
+  products: 1,
+  meta: 1,
+  spec: 1,
+  item: 1
 };
+var WRAPPER_BLOCKS = { loop: 1, form: 1 };
 function owns(map, key) {
   return Object.prototype.hasOwnProperty.call(map, key);
 }
@@ -115,6 +127,9 @@ function classifyTitan(ref) {
       return "block";
     }
   }
+  if (len >= 3 && owns(WRAPPER_BLOCKS, segs[len - 1])) {
+    return "block";
+  }
   if (!numeric.test(segs[len - 1])) {
     return "section";
   }
@@ -132,9 +147,13 @@ var titan = {
   parse: function(address) {
     var segs = address.split("-");
     var len = segs.length;
+    var twoDigit = /^\d{2}$/;
     var tier = classifyTitan(address);
     if (tier === "element") {
       return { tier, prefix: segs.slice(0, len - 4).join("-"), element: segs[len - 4], number: segs[len - 3], instance: segs[len - 2], role: segs[len - 1] };
+    }
+    if (tier === "block" && !twoDigit.test(segs[len - 1])) {
+      return { tier, prefix: segs.slice(0, len - 1).join("-"), blockType: segs[len - 1], number: null };
     }
     if (tier === "block") {
       return { tier, prefix: segs.slice(0, len - 2).join("-"), blockType: segs[len - 2], number: segs[len - 1] };
@@ -147,6 +166,8 @@ var titan = {
 // src/core/profiles/record.js
 var RECORD_TYPES = ["job", "enq", "quo", "prp", "ord", "dlv", "fb", "apv", "rq", "set", "inv", "ap"];
 var RESERVED_PREFIXES = ["hub", "vulcan", "sync", "print"];
+var TENANT = /^(?=[a-z0-9]*[a-z])[a-z0-9]{2,12}$/;
+var SEQUENCE = /^[0-9]{1,12}$/;
 var CROCKFORD5 = /^[0-9abcdefghjkmnpqrstvwxyz]{5}$/;
 function listed(list, key) {
   return list.indexOf(key) !== -1;
@@ -176,6 +197,7 @@ function splitRecord(address) {
     number = date + "-" + tail;
     typeAt = len - 3;
   } else if (/^[0-9]+$/.test(tail)) {
+    if (!SEQUENCE.test(tail)) return { problem: "malformed record number" };
     number = tail;
     typeAt = len - 2;
   } else {
@@ -185,7 +207,8 @@ function splitRecord(address) {
   var type = segs[typeAt];
   if (!listed(RECORD_TYPES, type)) return { problem: "unknown record type" };
   if (listed(RESERVED_PREFIXES, segs[0])) return { problem: "reserved prefix" };
-  return { tenant: segs.slice(0, typeAt).join("-"), type, number };
+  if (typeAt !== 1 || !TENANT.test(segs[0])) return { problem: "malformed tenant (2 to 12 letters and digits, at least one letter)" };
+  return { tenant: segs[0], type, number };
 }
 var record = {
   name: "record",

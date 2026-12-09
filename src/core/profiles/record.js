@@ -6,11 +6,16 @@
 // form: a date YYMMDD (years 2000–2099), a hyphen, and five Crockford Base32
 // symbols. Crockford is case-blind; the canonical form is lower case, so the
 // symbols are 0-9 and a-z without i, l, o or u.
+// 3.6.0 (STADIA-22) matches SDS's record-profile.json and its test vectors:
+// the tenant is one segment of 2 to 12 letters and digits with at least one
+// letter, and a sequence number has at most 12 digits.
 // Uniqueness within a tenant and type is a property of the records, not of
 // one address, so validate() does not check it.
 export const RECORD_TYPES = ['job', 'enq', 'quo', 'prp', 'ord', 'dlv', 'fb', 'apv', 'rq', 'set', 'inv', 'ap'];
 export const RESERVED_PREFIXES = ['hub', 'vulcan', 'sync', 'print'];
 
+var TENANT = /^(?=[a-z0-9]*[a-z])[a-z0-9]{2,12}$/;
+var SEQUENCE = /^[0-9]{1,12}$/;
 var CROCKFORD5 = /^[0-9abcdefghjkmnpqrstvwxyz]{5}$/;
 
 function listed(list, key) {
@@ -48,6 +53,7 @@ function splitRecord(address) {
     number = date + '-' + tail;
     typeAt = len - 3;
   } else if (/^[0-9]+$/.test(tail)) {
+    if (!SEQUENCE.test(tail)) return { problem: 'malformed record number' };
     number = tail;
     typeAt = len - 2;
   } else {
@@ -58,7 +64,8 @@ function splitRecord(address) {
   if (!listed(RECORD_TYPES, type)) return { problem: 'unknown record type' };
   // Reserved prefixes never start a record address, so they are never a tenant.
   if (listed(RESERVED_PREFIXES, segs[0])) return { problem: 'reserved prefix' };
-  return { tenant: segs.slice(0, typeAt).join('-'), type: type, number: number };
+  if (typeAt !== 1 || !TENANT.test(segs[0])) return { problem: 'malformed tenant (2 to 12 letters and digits, at least one letter)' };
+  return { tenant: segs[0], type: type, number: number };
 }
 
 export const record = {
