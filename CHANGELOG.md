@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+### Changed
+
+- **Core spec 1.4:** how to number repeated parts, how to address shared parts such as a header or footer, and what to do when a desktop and a mobile version are both in the page. It also gives the core grammar and the `titan` tiers as regular expressions, and defines the Stadia Grid Overlay. No address changes validity or tier, and the code is unchanged.
+
 ## [3.6.0] - 2026-12-09
 
 Brings the `titan` and `record` profiles in line with Titan 3.8 and SDS 3.8. Core spec 1.3.

@@ -10,6 +10,8 @@
 
 ## Handoff notes
 
+**STADIA-01 (core spec 1.4):** docs and tests only, no code change. The rules Titan's data-ref spec held for everyone are now in the core spec: counters, shared parts, carriers inside carriers, hidden duplicates and address lifetime, with the core and `titan` regular expressions tested against the code. The Stadia Grid Overlay is defined in Terms (part of STADIA-03). Titan's own spec is rewritten in the Titan lane. Open: a hyphenated Titan role such as `learn-more` is placed as a section; reading it as an element would change a tier, so it is recorded, not changed.
+
 **STADIA-15 (record and rule profiles):** built on `grok/stadia-15`. The signed spec is 1.1.1, which adds the type `prp` on top of the eleven types in 1.0.0. Both profiles ship in `stadiaref/core` (`record`, `rule`). They are not page profiles and they are not on the WordPress settings list. The display form stays with SDS. Uniqueness of a record or a rule id is not checked on one address.
 
 **STADIA-09 (settings copy):** the WordPress settings page now names Show, tiers and profiles the way the README does, and "tiers" on that page no longer also means a page-builder plan. The Astro Dev Toolbar panel already said Show, tiers and auto-address, so its strings were left as they are. The "Seguru Debug Toolbar is still active" notice and the 2.5.1 bridge keep the old name.

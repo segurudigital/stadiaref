@@ -1,6 +1,6 @@
 # Stadia Address core spec
 
-**Version 1.2** · December 2026 · The `record` and `rule` profiles are unreleased
+**Version 1.4** · December 2026
 
 A **Stadia Address** is a short, stable name for a part of a screen, carried in an HTML `data-ref` attribute:
 
@@ -32,10 +32,13 @@ The key words **must**, **must not**, **should** and **may** are used as in [RFC
 | **Carrier** | An element that has a `data-ref` attribute |
 | **Screen** | One rendered document, or one view of a single-page app, as a person sees it at one moment |
 | **Segment** | A run of characters between hyphens. `home-plans-card-02` has the segments `home`, `plans`, `card` and `02` |
+| **Shared part** | A part that many screens show, such as the site header or footer (see [4.2](#42-shared-parts)) |
+| **Counter** | A segment of digits that tells repeated parts apart, such as `02` in `home-plans-card-02` (see [4.1](#41-counters)) |
 | **Tier** | Where a part sits in the screen: `section`, `block` or `element` |
 | **Profile** | A named grammar that decides an address's tier and adds checks of its own |
 | **Authored address** | An address written by a person or a build step into the markup |
 | **Automatic address** | An address a tool gives an element that has none, for the length of a page view (see [2](#2-carrying-an-address)) |
+| **Stadia Grid Overlay** | The layer StadiaRef draws over a screen to show its addresses: a label on each addressed part, coded by tier, and optional outlines around sections and blocks. It is drawn on top of the page and is never part of it |
 
 ## 2. Carrying an address
 
@@ -43,6 +46,9 @@ The key words **must**, **must not**, **should** and **may** are used as in [RFC
 2. An element carries at most one address.
 3. A tool that gives an element an automatic address **must** mark it as automatic on the element, so other tools can tell it apart from an authored one. StadiaRef uses the attribute `data-stadiaref-auto` for this.
 4. Automatic addresses **must** follow the core rules ([3](#3-the-core-rules)). They are never counted as ancestors or descendants when working out nesting ([6](#6-nesting-context)).
+5. Carriers may sit inside other carriers: a section's element holds its blocks, and a block's element holds its elements.
+6. A part with no address of its own is referred to by its nearest ancestor that is a carrier.
+7. An authored address belongs in the finished page as well as the draft. A build, cache or minify step **should not** remove, rename or rewrite it.
 
 ## 3. The core rules
 
@@ -63,15 +69,42 @@ and is no more than **160 characters** long. In words:
 4. No two hyphens in a row.
 5. At most 160 characters.
 
+The same grammar as a regular expression. Check the length separately:
+
+```text
+^[a-z0-9]+(-[a-z0-9]+)*$
+```
+
+A profile **may** set a shorter limit of its own.
+
 Upper-case letters, underscores, spaces, dots, slashes, accented letters and every other character are invalid. An address that passes these rules is safe, as it is, in a URL, a CSS attribute selector, a file name and a search box.
 
 ## 4. Rules for a screen
 
 These rules need the whole screen, so the core can't check them from an address alone. A tool that sees the whole screen **should** check them.
 
-1. **Unique.** Two carriers on the same screen **must not** carry the same address. A duplicate doesn't make either address invalid: tools **should** report it and keep treating both as valid.
-2. **Stable** *(guidance).* An address names the thing, not its position or its look. It should stay the same when the thing moves, is restyled, or goes from wireframe to production.
+1. **Unique.** Two carriers on the same screen **must not** carry the same address. A duplicate doesn't make either address invalid: tools **should** report it and keep treating both as valid. A carrier hidden by CSS still counts. When a screen holds two versions of one part and CSS shows one of them, such as a desktop bar and a mobile bar, each version needs its own address: `header-nav` and `header-nav-mobile`.
+2. **Stable** *(guidance).* An address names the thing, not its position or its look. It should stay the same when the thing moves, is restyled, or goes from wireframe to production. When a thing is removed for good, its address isn't given to a different thing.
 3. **Readable** *(guidance).* Someone should be able to read an address and know roughly where the thing is. Starting a child's address with its parent's address helps, but isn't required.
+
+### 4.1 Counters
+
+Repeated parts, such as the cards in a grid, are told apart by a counter. The core rules accept any digits, so these are rules for writing addresses, not for validity. A profile **may** make them part of its grammar, as `titan` does.
+
+1. A counter **should** be two digits, padded with a zero, and start at `01`: `card-01`, `card-02`. A run that needs more than 99 may use three digits throughout.
+2. A counter **should** count parts of the same kind inside the same parent, in the order they are written. It starts again at `01` in the next parent and for the next kind of part: `home-plans-card-01`, `home-plans-row-01`, `home-team-card-01`.
+3. A part that repeats **should** carry its counter from the first one, so adding a second doesn't rename the first.
+4. A missing number is worth a look but isn't an error. It is what a removed part leaves behind when its address isn't reused.
+
+### 4.2 Shared parts
+
+A shared part belongs to no one screen, so it isn't named after one.
+
+1. The address of a shared part **should** start with the name of its region, where a screen's own parts start with the screen: `header-nav`, `footer-links`. The region element itself may carry the region name alone: `header`.
+2. The region names `header` and `footer` are reserved for this. A screen **should not** use either as the first segment of its own addresses. A project may add region names of its own, such as `drawer`.
+3. A shared part **should** carry the same address on every screen that shows it. Two different shared parts **should not** use one address anywhere on the site or app. [Uniqueness on a screen](#4-rules-for-a-screen) still applies.
+4. A check that every address starts with its screen's name **should** leave out addresses that start with a region name.
+5. The rest of the address follows the profile in use. Under `titan` the region takes the page's place: `header-nav` is a section, `header-nav-item-01` a block and `header-nav-link-01-01-about` an element. The region name alone doesn't place under `titan`, and a free-form address such as `footer-link-privacy` is placed as a section.
 
 ## 5. Tiers
 
@@ -162,7 +195,9 @@ Anything else is `unclassified`.
 - The element nouns are a closed list: Titan's content roles (Titan 3.8 lint, plus `nav` from its reader) and StadiaRef's own `media` and `wrapper`. A role word not on the list doesn't make an element. The nouns from `richtext` on, other than `list`, were added in 1.3.
 - `loop` and `form` are slot wrappers: the element around a region the endpoint renders, such as a posts loop or a form plugin's fields. The wrapper carries the address and nothing inside the region is addressed. A wrapper may be numbered (`hom-news-loop-01`) or bare (`pdp-related-loop`, from 1.3). `list` is a list's content element (`hom-cards-list-01-02-items`). `loop`, `form` and `list` were added in 1.1.
 - `item` is both a block type (`hom-faq-item-01`) and an element noun (`hom-faq-item-01-01-q`). The shape tells them apart.
-- **Two digits** means exactly two, such as `01` or `12`; `1` and `001` don't match.
+- **Two digits** means exactly two, such as `01` or `12`; `1` and `001` don't match. Counting starts at `01`; the profile doesn't check for `00`.
+- **What the two counters count:** in an element, `NN` counts the elements with the same noun in the section and doesn't start again when the role changes, so a heading's eyebrow and its `h1` are `heading-01-01-eyebrow` and `heading-02-01-h1`. `instance` is the position of the repeated block the element sits in, and `01` when nothing repeats: the heading of the sixth card is `heading-01-06-h3`. In a block, `NN` counts the blocks of the same type in the section. The profile can't check counting from one address.
+- **Role** is one segment, so it has no hyphen: `hom-hero-cta-01-01-more`, not `hom-hero-cta-01-01-learn-more`, which is placed as a section.
 
 | Tier | Shape | Example |
 |---|---|---|
@@ -170,6 +205,17 @@ Anything else is `unclassified`.
 | `block` | `<page>-<section>-<block-type>-<NN>` | `hom-hero-card-01` |
 | `block` | `<page>-<section>-loop` or `-form` | `pdp-related-loop` |
 | `element` | `<page>-<section>-<element>-<NN>-<instance>-<role>` | `hom-hero-heading-01-01-h1` |
+
+The same rules as regular expressions, for tools that can't run StadiaRef. Try them in this order, on an address that passes the core rules. The first that matches gives the tier, and an address that matches none is `unclassified`.
+
+```text
+element  ^([a-z0-9]+-){2,}(ELEMENTS)-[0-9]{2}-[0-9]{2}-(?![0-9]+$)[a-z0-9]+$
+block    ^([a-z0-9]+-){2,}(BLOCKS)-[0-9]{2}$
+block    ^([a-z0-9]+-){2,}(loop|form)$
+section  ^([a-z0-9]+-)+(?![0-9]+$)[a-z0-9]+$
+```
+
+`ELEMENTS` and `BLOCKS` stand for the two word lists above, joined with `|`.
 
 Titan writes a three-letter page code (`hom`, `abt`, `pdp`) and keeps an address to 60 characters. The profile also reads longer page parts (`home`, `team-v2`), as it always has.
 
@@ -247,6 +293,12 @@ Validity under the page profiles, and the tier under `titan`. (Under `generic` a
 | `hom-hero-richtext-01-01-body` | valid | valid | invalid | element |
 | `hom-hero-widget-01-01-body` | valid | valid | invalid | section |
 | `pdp-related-loop` | valid | valid | invalid | block |
+| `header-nav` | valid | valid | invalid | section |
+| `header-nav-item-01` | valid | valid | invalid | block |
+| `header-nav-link-01-01-about` | valid | valid | invalid | element |
+| `footer-link-privacy` | valid | valid | invalid | section |
+| `header` | valid | valid | invalid | unclassified |
+| `hom-hero-cta-01-01-learn-more` | valid | valid | invalid | section |
 | `about-team-hero` | valid | valid | invalid | section |
 | `home` | valid | valid | invalid | unclassified |
 | `hero-card-01` | valid | valid | invalid | unclassified |
@@ -285,6 +337,7 @@ The second: `record` checks addresses whose rules SDS and the kernel's record pr
 
 | Version | StadiaRef | Change |
 |---|---|---|
+| 1.4 | Unreleased | Rules for writing addresses, with no change to which addresses are valid or to any tier: counters ([4.1](#41-counters)), shared parts such as a header or footer ([4.2](#42-shared-parts)), carriers inside carriers, hidden duplicates, keeping addresses in the finished page and not reusing them. The core grammar and the `titan` tiers as regular expressions. What `titan`'s two counters count. The term Stadia Grid Overlay |
 | 1.3 | 3.6.0 | `titan`: the element nouns `richtext`, `img`, `button`, `embed`, `video`, `nav`, `product`, `products`, `meta`, `spec` and `item` (Titan 3.8), and bare `loop` and `form` wrappers as blocks. `record`: a tenant is one segment of 2 to 12 letters and digits with a letter, and a sequence has at most 12 digits (SDS's record profile). Both exceptions above |
 | 1.2 | 3.5.0 | `record` (record addresses such as `m4c-job-1042`) and `rule` (SDS rule ids such as `sds-g-04`). Neither is a `data-ref` profile |
 | 1.1 | 3.2.0 | `titan`: the block types `loop` and `form` (slot wrappers, Titan data-ref 5.3) and the element noun `list` (Titan's list rule). The exception above |

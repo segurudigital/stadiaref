@@ -15,6 +15,10 @@ These apply in every profile. They come from the [Stadia Address core spec](spec
 3. **Stable.** An address names the thing. It doesn't change when the thing moves, gets restyled or goes from wireframe to production.
 4. **Readable.** Someone should be able to look at `about-team-card-03` and know roughly where it is.
 
+**Repeated parts** take a two-digit counter from the first one: `home-plans-card-01`, `home-plans-card-02`. Start again at `01` in the next section.
+
+**Shared parts**, such as the site header and footer, start with their region instead of a page: `header-nav`, `footer-links`. Use the same address on every page that shows the part. If the page holds a desktop and a mobile version and CSS shows one of them, give each its own address: `header-nav` and `header-nav-mobile`.
+
 Rule 3 is the one that pays off. An address written in the wireframe should be the same string in the brief, the copy doc, the ticket and the shipped markup.
 
 ## The three tiers
@@ -141,7 +145,9 @@ For Seguru Titan Foundations. Here the tier is read from the address itself, so 
 - Element nouns: `heading`, `text`, `richtext`, `image`, `img`, `cta`, `link`, `button`, `media`, `embed`, `video`, `wrapper`, `list`, `nav`, `product`, `products`, `meta`, `spec`, `item`. This is a closed list, matching Titan's: another role word doesn't make an element.
 - `loop` and `form` wrap a region the site renders itself, such as a posts loop or a form plugin (`hom-news-loop-01`, `hom-contact-form-01`, or bare: `pdp-related-loop`). Only the wrapper is addressed.
 - Titan writes a three-letter page code (`hom`, `abt`, `pdp`).
-- `NN` and `instance` are two digits.
+- `NN` and `instance` are two digits. `NN` counts elements with the same noun in the section; `instance` is the position of the card or row the element sits in.
+- The role is one segment, with no hyphen.
+- In a shared header or footer the region takes the page's place: `header-nav-item-01`.
 - The page part may contain hyphens (`about-team-hero`).
 
 Anything that doesn't fit is shown and flagged as unclassified.
