@@ -69,3 +69,44 @@ test('the core rules grammar accepts and rejects what the core does', () => {
     assert.equal(validate(a).valid, grammar.test(a) && a.length <= 160, JSON.stringify(a));
   }
 });
+
+test('the version in the header is the newest row of the version table', () => {
+  const header = SPEC.match(/^\*\*Version ([\d.]+)\*\*/m)[1];
+  const newest = section('## 11. Versioning').match(/^\| (\d+\.\d+) \|/m)[1];
+  assert.equal(header, newest);
+});
+
+test('the core regular expression is the core grammar', () => {
+  const source = section('## 3. The core rules').match(/^\^.+\$$/m)[0];
+  const re = new RegExp(source);
+  for (const a of ['a', 'home-hero-01', '2024', 'Home', 'home_hero', 'home--hero', '-a', 'a-', '', 'é', 'a.b', 'a\n']) {
+    assert.equal(re.test(a), validate(a).valid, JSON.stringify(a));
+  }
+});
+
+test('the titan regular expressions give the tiers the core gives', () => {
+  const titan = section('### 8.3 `titan`');
+  const rules = [...titan.matchAll(/^(element|block|section) +(\^.+\$)$/gm)].map(([, tier, source]) => [
+    tier,
+    new RegExp(source.replace('ELEMENTS', Object.keys(ELEMENT_NOUNS).join('|')).replace('BLOCKS', Object.keys(BLOCK_TYPES).join('|'))),
+  ]);
+  assert.equal(rules.length, 4);
+  const tierOf = (a) => (rules.find(([, re]) => re.test(a)) || ['unclassified'])[0];
+
+  // Every address of one to seven segments from words that matter to the rules.
+  const words = ['hom', 'heading', 'item', 'loop', '01', '1', 'h1'];
+  let level = [''];
+  let checked = 0;
+  const seen = new Set();
+  for (let n = 1; n <= 7; n++) {
+    level = level.flatMap((head) => words.map((w) => (head ? head + '-' + w : w)));
+    for (const a of level) {
+      const want = classify(a, { profile: 'titan' });
+      if (tierOf(a) !== want) assert.fail(`${a}: spec says ${tierOf(a)}, core says ${want}`);
+      seen.add(want);
+      checked++;
+    }
+  }
+  assert.ok(checked > 900000);
+  assert.deepEqual([...seen].sort(), ['block', 'element', 'section', 'unclassified']);
+});
