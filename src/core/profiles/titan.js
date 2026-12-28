@@ -11,8 +11,10 @@
 //
 // The page part may contain hyphens (e.g. team-v2, plan-def-110), so segment
 // count alone can't decide the tier. The tail segments are fixed:
-//   Element: segs[-4] ∈ ELEMENT_NOUNS, segs[-3] NN, segs[-2] NN (instance),
-//            segs[-1] non-numeric (role), at least 6 segments
+//   Element: an element noun, NN, NN (instance), then a non-numeric role;
+//            the role may contain hyphens, and at least 2 segments stay before
+//            the noun. Existing one-segment roles are checked before blocks;
+//            hyphenated roles are checked after blocks, before sections.
 //   Block:   segs[-2] ∈ BLOCK_TYPES, segs[-1] NN, at least 4 segments,
 //            or segs[-1] ∈ WRAPPER_BLOCKS, at least 3 segments
 //   Section: segs[-1] non-numeric, at least 2 segments
@@ -34,6 +36,34 @@ function owns(map, key) {
   return Object.prototype.hasOwnProperty.call(map, key);
 }
 
+function matchElement(segs, hyphenated) {
+  var twoDigit = /^\d{2}$/;
+  var numeric = /^\d+$/;
+  var roleSegment = /^[a-z0-9]+$/;
+  var lastNoun = hyphenated ? segs.length - 5 : segs.length - 4;
+  var firstNoun = hyphenated ? 2 : lastNoun;
+
+  // Scan from the right so an address with more than one possible noun uses
+  // the rightmost one. Two prefix segments (page and section) must remain.
+  for (var i = lastNoun; i >= firstNoun; i--) {
+    var role = segs.slice(i + 3);
+    if (!owns(ELEMENT_NOUNS, segs[i]) || !twoDigit.test(segs[i + 1]) || !twoDigit.test(segs[i + 2])) continue;
+    if (hyphenated) {
+      if (role.length < 2 || role.some(function (segment) { return !roleSegment.test(segment); }) || numeric.test(role[role.length - 1])) continue;
+    } else if (role.length !== 1 || numeric.test(role[0])) {
+      continue;
+    }
+    return {
+      prefix: segs.slice(0, i).join('-'),
+      element: segs[i],
+      number: segs[i + 1],
+      instance: segs[i + 2],
+      role: role.join('-')
+    };
+  }
+  return null;
+}
+
 export function classifyTitan(ref) {
   if (!ref || typeof ref !== 'string') return 'unclassified';
   var segs = ref.split('-');
@@ -41,16 +71,8 @@ export function classifyTitan(ref) {
   if (len < 2) return 'unclassified';
   var twoDigit = /^\d{2}$/;
   var numeric = /^\d+$/;
-  // Element check — needs at least 6 segments
-  if (len >= 6) {
-    var s1 = segs[len - 1]; // role-token: non-numeric
-    var s2 = segs[len - 2]; // instance: /^\d{2}$/
-    var s3 = segs[len - 3]; // NN: /^\d{2}$/
-    var s4 = segs[len - 4]; // element noun
-    if (!numeric.test(s1) && twoDigit.test(s2) && twoDigit.test(s3) && owns(ELEMENT_NOUNS, s4)) {
-      return 'element';
-    }
-  }
+  // Existing one-segment element check — needs at least 6 segments.
+  if (len >= 6 && matchElement(segs, false)) return 'element';
   // Block check — needs at least 4 segments
   if (len >= 4) {
     var bNN = segs[len - 1];  // NN: /^\d{2}$/
@@ -63,6 +85,9 @@ export function classifyTitan(ref) {
   if (len >= 3 && owns(WRAPPER_BLOCKS, segs[len - 1])) {
     return 'block';
   }
+  // A hyphenated role is an element only after all of the existing checks.
+  // Therefore only an address that used to reach the section fallback moves.
+  if (len >= 7 && matchElement(segs, true)) return 'element';
   // Section check — last seg non-numeric, at least 2 segs
   if (!numeric.test(segs[len - 1])) {
     return 'section';
@@ -85,7 +110,8 @@ export const titan = {
     var twoDigit = /^\d{2}$/;
     var tier = classifyTitan(address);
     if (tier === 'element') {
-      return { tier: tier, prefix: segs.slice(0, len - 4).join('-'), element: segs[len - 4], number: segs[len - 3], instance: segs[len - 2], role: segs[len - 1] };
+      var element = matchElement(segs, false) || matchElement(segs, true);
+      return { tier: tier, prefix: element.prefix, element: element.element, number: element.number, instance: element.instance, role: element.role };
     }
     if (tier === 'block' && !twoDigit.test(segs[len - 1])) {
       return { tier: tier, prefix: segs.slice(0, len - 1).join('-'), blockType: segs[len - 1], number: null };

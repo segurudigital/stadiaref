@@ -10,7 +10,7 @@
 
 ## Handoff notes
 
-**STADIA-01 (core spec 1.4):** docs and tests only, no code change. The rules Titan's data-ref spec held for everyone are now in the core spec: counters, shared parts, carriers inside carriers, hidden duplicates and address lifetime, with the core and `titan` regular expressions tested against the code. The Stadia Grid Overlay is defined in Terms (part of STADIA-03). Titan's own spec is rewritten in the Titan lane. Open: a hyphenated Titan role such as `learn-more` is placed as a section; reading it as an element would change a tier, so it is recorded, not changed.
+**STADIA-01 (core spec 1.4):** docs and tests only, no code change. The rules Titan's data-ref spec held for everyone are now in the core spec: counters, shared parts, carriers inside carriers, hidden duplicates and address lifetime, with the core and `titan` regular expressions tested against the code. The Stadia Grid Overlay is defined in Terms (part of STADIA-03). Titan's own spec is rewritten in the Titan lane. The recorded hyphenated-role gap is resolved by STADIA-26 in core spec 1.5.
 
 **STADIA-15 (record and rule profiles):** built on `grok/stadia-15`. The signed spec is 1.1.1, which adds the type `prp` on top of the eleven types in 1.0.0. Both profiles ship in `stadiaref/core` (`record`, `rule`). They are not page profiles and they are not on the WordPress settings list. The display form stays with SDS. Uniqueness of a record or a rule id is not checked on one address.
 

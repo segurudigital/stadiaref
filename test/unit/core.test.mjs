@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { validate, classify, parse, registerProfile, profiles, RECORD_TYPES, RESERVED_PREFIXES } from '../../src/core/index.js';
-import { classifyTitan } from '../../src/core/profiles/titan.js';
+import { classifyTitan, titan } from '../../src/core/profiles/titan.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const fixtures = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/v5-data-ref/expected-2.5.0.json'), 'utf8'));
@@ -182,6 +182,34 @@ describe('titan profile', () => {
     assert.equal(classify('hom-hero-widget-01-01-body', { profile: 'titan' }), 'section');
     // item stays a block type too.
     assert.equal(classify('hom-faq-item-01', { profile: 'titan' }), 'block');
+  });
+
+  test('hyphenated element roles (STADIA-26)', () => {
+    const elements = {
+      'hom-builds-link-01-01-feature-image': { tier: 'element', prefix: 'hom-builds', element: 'link', number: '01', instance: '01', role: 'feature-image' },
+      'hom-hero-cta-01-01-learn-more': { tier: 'element', prefix: 'hom-hero', element: 'cta', number: '01', instance: '01', role: 'learn-more' },
+      'plan-def-110-hero-image-01-02-feature-image': { tier: 'element', prefix: 'plan-def-110-hero', element: 'image', number: '01', instance: '02', role: 'feature-image' },
+    };
+    for (const [address, parts] of Object.entries(elements)) {
+      assert.equal(classifyTitan(address), 'element', address);
+      assert.equal(titan.classify(address), 'element', address);
+      assert.deepEqual(titan.validate(address), [], address);
+      assert.deepEqual(titan.parse(address), parts, address);
+      assert.equal(classify(address, { profile: 'titan' }), 'element', address);
+      assert.deepEqual(validate(address, { profile: 'titan' }), { valid: true, problems: [] }, address);
+      assert.deepEqual(parse(address, { profile: 'titan' }).parts, parts, address);
+    }
+    assert.deepEqual(parse('hom-hero-image-01-01-body-link-02-03-feature-image', { profile: 'titan' }).parts, {
+      tier: 'element', prefix: 'hom-hero-image-01-01-body', element: 'link', number: '02', instance: '03', role: 'feature-image',
+    });
+
+    for (const address of ['hom-hero', 'hom-hero-feature-image', 'hom-hero-widget-01-01-feature-image', 'hom-hero-cta-1-01-learn-more']) {
+      assert.equal(classify(address, { profile: 'titan' }), 'section', address);
+    }
+    assert.equal(classify('hom-hero-cta-01-01-learn-02', { profile: 'titan' }), 'unclassified');
+    for (const address of ['hom-grid-card-01', 'pdp-related-loop', 'hom-builds-link-01-01-item-02']) {
+      assert.equal(classify(address, { profile: 'titan' }), 'block', address);
+    }
   });
 
   test('a bare loop or form wrapper is a block (Titan 3.8)', () => {

@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ### Changed
 
+- **`titan` reads hyphenated element roles.** An address such as `hom-builds-link-01-01-feature-image` is now an element, with the full `feature-image` role, instead of falling through to section. Existing element and block matches still take precedence. Core spec 1.5.
 - **Core spec 1.4:** how to number repeated parts, how to address shared parts such as a header or footer, and what to do when a desktop and a mobile version are both in the page. It also gives the core grammar and the `titan` tiers as regular expressions, and defines the Stadia Grid Overlay. No address changes validity or tier, and the code is unchanged.
 
 ## [3.6.0] - 2026-12-09

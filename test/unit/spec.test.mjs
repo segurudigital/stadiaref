@@ -90,7 +90,7 @@ test('the titan regular expressions give the tiers the core gives', () => {
     tier,
     new RegExp(source.replace('ELEMENTS', Object.keys(ELEMENT_NOUNS).join('|')).replace('BLOCKS', Object.keys(BLOCK_TYPES).join('|'))),
   ]);
-  assert.equal(rules.length, 4);
+  assert.equal(rules.length, 5);
   const tierOf = (a) => (rules.find(([, re]) => re.test(a)) || ['unclassified'])[0];
 
   // Every address of one to seven segments from words that matter to the rules.
@@ -109,4 +109,8 @@ test('the titan regular expressions give the tiers the core gives', () => {
   }
   assert.ok(checked > 900000);
   assert.deepEqual([...seen].sort(), ['block', 'element', 'section', 'unclassified']);
+
+  for (const a of ['hom-builds-link-01-01-feature-image', 'hom-hero-cta-01-01-learn-more', 'plan-def-110-hero-image-01-02-feature-image', 'hom-hero-cta-01-01-learn-02', 'hom-builds-link-01-01-item-02']) {
+    assert.equal(tierOf(a), classify(a, { profile: 'titan' }), a);
+  }
 });
