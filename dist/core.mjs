@@ -104,6 +104,32 @@ var WRAPPER_BLOCKS = { loop: 1, form: 1 };
 function owns(map, key) {
   return Object.prototype.hasOwnProperty.call(map, key);
 }
+function matchElement(segs, hyphenated) {
+  var twoDigit = /^\d{2}$/;
+  var numeric = /^\d+$/;
+  var roleSegment = /^[a-z0-9]+$/;
+  var lastNoun = hyphenated ? segs.length - 5 : segs.length - 4;
+  var firstNoun = hyphenated ? 2 : lastNoun;
+  for (var i = lastNoun; i >= firstNoun; i--) {
+    var role = segs.slice(i + 3);
+    if (!owns(ELEMENT_NOUNS, segs[i]) || !twoDigit.test(segs[i + 1]) || !twoDigit.test(segs[i + 2])) continue;
+    if (hyphenated) {
+      if (role.length < 2 || role.some(function(segment) {
+        return !roleSegment.test(segment);
+      }) || numeric.test(role[role.length - 1])) continue;
+    } else if (role.length !== 1 || numeric.test(role[0])) {
+      continue;
+    }
+    return {
+      prefix: segs.slice(0, i).join("-"),
+      element: segs[i],
+      number: segs[i + 1],
+      instance: segs[i + 2],
+      role: role.join("-")
+    };
+  }
+  return null;
+}
 function classifyTitan(ref) {
   if (!ref || typeof ref !== "string") return "unclassified";
   var segs = ref.split("-");
@@ -111,15 +137,7 @@ function classifyTitan(ref) {
   if (len < 2) return "unclassified";
   var twoDigit = /^\d{2}$/;
   var numeric = /^\d+$/;
-  if (len >= 6) {
-    var s1 = segs[len - 1];
-    var s2 = segs[len - 2];
-    var s3 = segs[len - 3];
-    var s4 = segs[len - 4];
-    if (!numeric.test(s1) && twoDigit.test(s2) && twoDigit.test(s3) && owns(ELEMENT_NOUNS, s4)) {
-      return "element";
-    }
-  }
+  if (len >= 6 && matchElement(segs, false)) return "element";
   if (len >= 4) {
     var bNN = segs[len - 1];
     var bType = segs[len - 2];
@@ -130,6 +148,7 @@ function classifyTitan(ref) {
   if (len >= 3 && owns(WRAPPER_BLOCKS, segs[len - 1])) {
     return "block";
   }
+  if (len >= 7 && matchElement(segs, true)) return "element";
   if (!numeric.test(segs[len - 1])) {
     return "section";
   }
@@ -150,7 +169,8 @@ var titan = {
     var twoDigit = /^\d{2}$/;
     var tier = classifyTitan(address);
     if (tier === "element") {
-      return { tier, prefix: segs.slice(0, len - 4).join("-"), element: segs[len - 4], number: segs[len - 3], instance: segs[len - 2], role: segs[len - 1] };
+      var element = matchElement(segs, false) || matchElement(segs, true);
+      return { tier, prefix: element.prefix, element: element.element, number: element.number, instance: element.instance, role: element.role };
     }
     if (tier === "block" && !twoDigit.test(segs[len - 1])) {
       return { tier, prefix: segs.slice(0, len - 1).join("-"), blockType: segs[len - 1], number: null };

@@ -1,6 +1,6 @@
 # Stadia Address core spec
 
-**Version 1.4** · December 2026
+**Version 1.5** · December 2026
 
 A **Stadia Address** is a short, stable name for a part of a screen, carried in an HTML `data-ref` attribute:
 
@@ -186,6 +186,7 @@ The tier is read from the address itself, so it can be checked without a page. T
 | 1 | `element` | at least 6 segments | an element noun, then two digits, then two digits, then a segment that is not all digits |
 | 2 | `block` | at least 4 segments | a block type, then two digits |
 | 2b | `block` | at least 3 segments | `loop` or `form`, with no number (a bare slot wrapper) |
+| 2c | `element` | at least 7 segments | an element noun, then two digits, then two digits, then a role of two or more segments whose last segment is not all digits |
 | 3 | `section` | at least 2 segments | a segment that is not all digits |
 
 Anything else is `unclassified`.
@@ -197,7 +198,8 @@ Anything else is `unclassified`.
 - `item` is both a block type (`hom-faq-item-01`) and an element noun (`hom-faq-item-01-01-q`). The shape tells them apart.
 - **Two digits** means exactly two, such as `01` or `12`; `1` and `001` don't match. Counting starts at `01`; the profile doesn't check for `00`.
 - **What the two counters count:** in an element, `NN` counts the elements with the same noun in the section and doesn't start again when the role changes, so a heading's eyebrow and its `h1` are `heading-01-01-eyebrow` and `heading-02-01-h1`. `instance` is the position of the repeated block the element sits in, and `01` when nothing repeats: the heading of the sixth card is `heading-01-06-h3`. In a block, `NN` counts the blocks of the same type in the section. The profile can't check counting from one address.
-- **Role** is one segment, so it has no hyphen: `hom-hero-cta-01-01-more`, not `hom-hero-cta-01-01-learn-more`, which is placed as a section.
+- **Role** is one or more segments. Each segment has lower-case letters and digits and is not empty. A hyphenated role's last segment must not be all digits. When several element nouns followed by the two counters could fit, the rightmost one is used.
+- Titan's own reader also reads two counters after an unlisted word as an element, a hyphenated role that ends in digits as an element, and a hyphenated role before a block ending (`hom-builds-link-01-01-item-02`) as an element; these are known differences from this profile.
 
 | Tier | Shape | Example |
 |---|---|---|
@@ -205,6 +207,7 @@ Anything else is `unclassified`.
 | `block` | `<page>-<section>-<block-type>-<NN>` | `hom-hero-card-01` |
 | `block` | `<page>-<section>-loop` or `-form` | `pdp-related-loop` |
 | `element` | `<page>-<section>-<element>-<NN>-<instance>-<role>` | `hom-hero-heading-01-01-h1` |
+| `element` | `<page>-<section>-<element>-<NN>-<instance>-<role-with-hyphens>` | `hom-builds-link-01-01-feature-image` |
 
 The same rules as regular expressions, for tools that can't run StadiaRef. Try them in this order, on an address that passes the core rules. The first that matches gives the tier, and an address that matches none is `unclassified`.
 
@@ -212,6 +215,7 @@ The same rules as regular expressions, for tools that can't run StadiaRef. Try t
 element  ^([a-z0-9]+-){2,}(ELEMENTS)-[0-9]{2}-[0-9]{2}-(?![0-9]+$)[a-z0-9]+$
 block    ^([a-z0-9]+-){2,}(BLOCKS)-[0-9]{2}$
 block    ^([a-z0-9]+-){2,}(loop|form)$
+element  ^([a-z0-9]+-){2,}(ELEMENTS)-[0-9]{2}-[0-9]{2}-([a-z0-9]+-)+(?![0-9]+$)[a-z0-9]+$
 section  ^([a-z0-9]+-)+(?![0-9]+$)[a-z0-9]+$
 ```
 
@@ -298,7 +302,7 @@ Validity under the page profiles, and the tier under `titan`. (Under `generic` a
 | `header-nav-link-01-01-about` | valid | valid | invalid | element |
 | `footer-link-privacy` | valid | valid | invalid | section |
 | `header` | valid | valid | invalid | unclassified |
-| `hom-hero-cta-01-01-learn-more` | valid | valid | invalid | section |
+| `hom-hero-cta-01-01-learn-more` | valid | valid | invalid | element |
 | `about-team-hero` | valid | valid | invalid | section |
 | `home` | valid | valid | invalid | unclassified |
 | `hero-card-01` | valid | valid | invalid | unclassified |
@@ -331,12 +335,13 @@ Tiers from nesting, under `generic` or `app`:
 
 This spec is versioned on its own. A minor version may add built-in surfaces, block types, element nouns or profiles. A change that makes a valid address invalid, or changes the tier of a valid address under a built-in profile, needs a major version.
 
-Two exceptions. The first follows from how `titan` works. Its section rule (order 3 in [8.3](#83-titan)) is a fallback, so an address shaped as a block or element whose noun the profile doesn't know yet is placed as a section, or not at all. Adding that noun in a minor version moves such an address to the tier its shape always said. That is the purpose of adding the noun, not a breaking change. The same holds for the bare `loop` and `form` wrappers in 1.3, which the section rule placed as sections.
+Two exceptions. The first follows from how `titan` works. Its section rule (order 3 in [8.3](#83-titan)) is a fallback, so an address shaped as a block or element whose noun the profile doesn't know yet is placed as a section, or not at all. Adding that noun in a minor version moves such an address to the tier its shape always said. That is the purpose of adding the noun, not a breaking change. The same holds for the bare `loop` and `form` wrappers in 1.3, which the section rule placed as sections. In 1.5, some addresses with hyphenated roles move from section to element; none becomes invalid, and the change ships in a minor version.
 
 The second: `record` checks addresses whose rules SDS and the kernel's record profile own. Where StadiaRef was looser than them, bringing it in line is a fix, even when an address it took is now refused (1.3).
 
 | Version | StadiaRef | Change |
 |---|---|---|
+| 1.5 | Unreleased | `titan`: roles may contain hyphens. Addresses matching the new element shape move from the section fallback to element; none becomes invalid. The existing element and block checks still take precedence |
 | 1.4 | Unreleased | Rules for writing addresses, with no change to which addresses are valid or to any tier: counters ([4.1](#41-counters)), shared parts such as a header or footer ([4.2](#42-shared-parts)), carriers inside carriers, hidden duplicates, keeping addresses in the finished page and not reusing them. The core grammar and the `titan` tiers as regular expressions. What `titan`'s two counters count. The term Stadia Grid Overlay |
 | 1.3 | 3.6.0 | `titan`: the element nouns `richtext`, `img`, `button`, `embed`, `video`, `nav`, `product`, `products`, `meta`, `spec` and `item` (Titan 3.8), and bare `loop` and `form` wrappers as blocks. `record`: a tenant is one segment of 2 to 12 letters and digits with a letter, and a sequence has at most 12 digits (SDS's record profile). Both exceptions above |
 | 1.2 | 3.5.0 | `record` (record addresses such as `m4c-job-1042`) and `rule` (SDS rule ids such as `sds-g-04`). Neither is a `data-ref` profile |
