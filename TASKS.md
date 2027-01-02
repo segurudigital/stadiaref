@@ -10,6 +10,8 @@
 
 ## Handoff notes
 
+**STADIA-31 (no workflow starts by itself):** the demo page and Release workflows lost their push and release triggers and run by hand only, like CI; a unit test keeps it that way. Releases from 3.4.1 on were published to npm from the maintainer's login, so nothing needs Actions. After a release, run the Demo page workflow if the demo should show it (`docs/maintaining.md`).
+
 **STADIA-01 (core spec 1.4):** docs and tests only, no code change. The rules Titan's data-ref spec held for everyone are now in the core spec: counters, shared parts, carriers inside carriers, hidden duplicates and address lifetime, with the core and `titan` regular expressions tested against the code. The Stadia Grid Overlay is defined in Terms (part of STADIA-03). Titan's own spec is rewritten in the Titan lane. Open: a hyphenated Titan role such as `learn-more` is placed as a section; reading it as an element would change a tier, so it is recorded, not changed.
 
 **STADIA-15 (record and rule profiles):** built on `grok/stadia-15`. The signed spec is 1.1.1, which adds the type `prp` on top of the eleven types in 1.0.0. Both profiles ship in `stadiaref/core` (`record`, `rule`). They are not page profiles and they are not on the WordPress settings list. The display form stays with SDS. Uniqueness of a record or a rule id is not checked on one address.

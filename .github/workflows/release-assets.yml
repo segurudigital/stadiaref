@@ -2,10 +2,9 @@ name: Release
 
 # Build once without release or npm-publishing authority. Separate downstream
 # jobs attach those exact artifacts to GitHub and publish the exact tarball.
+# Runs only by hand: publishing a release starts nothing.
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -24,15 +23,8 @@ jobs:
       - name: Resolve release tag
         id: tag
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ github.event.inputs.tag }}
-        run: |
-          if [ "$EVENT_NAME" = "release" ]; then
-            echo "name=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          else
-            echo "name=$INPUT_TAG" >> "$GITHUB_OUTPUT"
-          fi
+        run: echo "name=$INPUT_TAG" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

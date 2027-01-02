@@ -1,12 +1,10 @@
 name: Demo page
 
 # Publishes the demo page (test/demo.html, with the current build) to GitHub
-# Pages on every push to main. Pages has to be switched on in the repository
-# settings, with GitHub Actions as the source.
+# Pages, only when run by hand: nothing starts it. Pages has to be switched on
+# in the repository settings, with GitHub Actions as the source.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
