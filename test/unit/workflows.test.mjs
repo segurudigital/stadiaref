@@ -16,6 +16,18 @@ test('every third-party workflow action is pinned to a full commit', () => {
   }
 });
 
+// GitHub Actions cost money and CI runs locally, so a new trigger is a choice
+// to make on purpose, not something a workflow picks up.
+test('no workflow starts by itself', () => {
+  const dir = path.join(ROOT, '.github/workflows');
+  for (const name of fs.readdirSync(dir).filter((file) => /\.ya?ml$/.test(file))) {
+    const block = workflow(name).match(/^on:\n((?:(?:[ \t].*)?\n)+)/m);
+    assert.ok(block, `${name}: expected a block-style "on:"`);
+    const triggers = [...block[1].matchAll(/^ {2}([\w-]+):/gm)].map((match) => match[1]);
+    assert.deepEqual(triggers, ['workflow_dispatch'], name);
+  }
+});
+
 test('release build has no write or OIDC authority; publish consumes the prebuilt tarball', () => {
   const source = workflow('release-assets.yml');
   const build = source.slice(source.indexOf('  build:'), source.indexOf('  attach-github-release:'));
